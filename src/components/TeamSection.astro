@@ -93,8 +93,8 @@ const en = Astro.url.pathname.startsWith("/en");
           <img
             src={psychologistProfile.portrait}
             alt={psychologistProfile.fullName}
-            width="464"
-            height="463"
+            width="1400"
+            height="2488"
             loading="lazy"
           />
           <span class="team-number">
@@ -238,18 +238,8 @@ const en = Astro.url.pathname.startsWith("/en");
   .team-person-copy > p:not(.eyebrow) {
     color: var(--color-muted);
   }
-  .team-image-cindy {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 24px 52px;
-    background:
-      radial-gradient(ellipse at 50% 80%, #d7ced8, transparent 65%), #eae4eb;
-  }
   .team-image-cindy img {
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
+    object-position: center 18%;
   }
   .team-link {
     display: flex;
