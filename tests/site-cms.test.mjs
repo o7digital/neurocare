@@ -134,7 +134,7 @@ test("unpublished photos remain private until a release references them", async 
     (e) => e.status === 400,
   );
 });
-test("studio serves local blog photographs and rejects other nested paths", async () => {
+test("studio serves local blog and program photographs and rejects other nested paths", async () => {
   const request = (file) => siteRoute({
     path: "/api/admin/site/preview-asset",
     url: new URL("https://example.test/api/admin/site/preview-asset?file=" + encodeURIComponent(file)),
@@ -142,9 +142,11 @@ test("studio serves local blog photographs and rejects other nested paths", asyn
     cms: { configured: true },
     env: { SITE_STATIC_DIR: new URL("../public", import.meta.url).pathname },
   });
-  const response = await request("/blog/attention.webp");
-  assert.equal(response.headers.get("Content-Type"), "image/webp");
-  assert((await response.arrayBuffer()).byteLength > 1000);
+  for (const path of ["/blog/attention.webp", "/program/friends.webp"]) {
+    const response = await request(path);
+    assert.equal(response.headers.get("Content-Type"), "image/webp");
+    assert((await response.arrayBuffer()).byteLength > 1000);
+  }
   for (const path of ["/blog/../../.env", "/blog/file.html", "/private/photo.webp"])
     await assert.rejects(request(path), (e) => e.status === 404);
 });

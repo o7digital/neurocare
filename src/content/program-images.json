@@ -1,0 +1,29 @@
+{
+  "friends": {
+    "src": "/program/friends.webp",
+    "alt": {
+      "es": "Jóvenes adultos compartiendo un momento al aire libre",
+      "en": "Young adults spending time together outdoors"
+    },
+    "source": "https://www.pexels.com/photo/1231230/",
+    "license": "https://www.pexels.com/license/"
+  },
+  "conversation": {
+    "src": "/program/conversation.webp",
+    "alt": {
+      "es": "Un grupo de jóvenes conversando",
+      "en": "A group of young adults in conversation"
+    },
+    "source": "https://unsplash.com/photos/-Xv7k95vOFA",
+    "license": "https://unsplash.com/license"
+  },
+  "together": {
+    "src": "/program/together.webp",
+    "alt": {
+      "es": "Amigos reunidos en un parque",
+      "en": "Friends together in a park"
+    },
+    "source": "https://unsplash.com/photos/03Y3eoDaKYo",
+    "license": "https://unsplash.com/license"
+  }
+}

@@ -16,6 +16,8 @@ The build removes public static HTML after creating the companion bundles, so Ve
 
 Expanded program pages present long introductions below a compact header. The shared `cms/program-content.mjs` formatter gives pasted question headings, lists and skill descriptions a structured layout in both public HTML and the visual editor. It retains the original editable root, field IDs, text anchors, inline formatting and all authored words; it does not rewrite drafts, publish content or change revisions. Short introductions and the homepage teaser retain their existing placement. On an explicit edit, the studio saves supported semantic formatting without saving presentation wrappers. `tests/program-presentation.test.mjs` covers content preservation, links, draft immutability and existing blocks.
 
+The expanded course header uses a three-photograph collage with teal, coral and yellow information bands. Its photographs are native image fields in each language's catalogue and can be replaced in Site Studio. Sources and licenses are recorded in `src/content/program-images.json`; local WebP files live in `public/program/`. Refresh the two program catalogues additively when introducing these fields, preserving draft values, revisions and the active publication.
+
 ## Operations
 
 - Public unified admin: `https://neurodiversa.mx/admin/`.

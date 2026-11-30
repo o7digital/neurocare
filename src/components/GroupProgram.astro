@@ -1,5 +1,6 @@
 ---
 import "../styles/program.css";
+import programImages from "../content/program-images.json";
 const { expanded = false } = Astro.props;
 const en = Astro.url.pathname.startsWith("/en");
 const href = en
@@ -82,11 +83,17 @@ const skills = en
         <p class="board-caption">
           NEURO DIVERSA / {en ? "SHARED SPACES" : "ESPACIOS COMPARTIDOS"}
         </p>
-        <div class="circle-composition" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-          <i>✳</i>
+        <div class:list={["circle-composition", { "program-photo-collage": expanded }]} aria-hidden={expanded ? undefined : "true"}>
+          <span>
+            {expanded && <img src={programImages.friends.src} alt={en ? programImages.friends.alt.en : programImages.friends.alt.es} width="1200" height="800" fetchpriority="high" />}
+          </span>
+          <span>
+            {expanded && <img src={programImages.conversation.src} alt={en ? programImages.conversation.alt.en : programImages.conversation.alt.es} width="1200" height="800" />}
+          </span>
+          <span>
+            {expanded && <img src={programImages.together.src} alt={en ? programImages.together.alt.en : programImages.together.alt.es} width="1200" height="800" />}
+          </span>
+          {!expanded && <i>✳</i>}
         </div>
         <p class="board-quote">
           {en ? "Your way of connecting" : "Tu forma de conectar"}
