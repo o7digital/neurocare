@@ -47,6 +47,8 @@ const postSchema = z.object({
   author: text(1, 150),
   category: text(1, 100),
   body: text(1, 30000),
+  imageUrl: z.string().trim().max(2000).refine((v) => !v || /^(https:\/\/[^\s<>"']+|\/(?!\/)[^\s<>"']+)$/.test(v), "Elige una fotografía válida.").optional(),
+  imageAlt: z.string().trim().max(300).optional(),
   language: z.enum(["es", "en"]),
   status: z.enum(["draft", "published"]),
 });
@@ -157,7 +159,10 @@ export async function createApplication(env = process.env, dependencies = {}) {
         409,
         "El contenido cambió. Recarga antes de guardarlo.",
       );
-    const { id: unusedId, version: unusedVersion, ...document } = data;
+    const { id: unusedId, version: unusedVersion, ...incoming } = data;
+    const document = table === "posts" && existing
+      ? { ...JSON.parse(existing.data), ...incoming }
+      : incoming;
     if (existing && existing.data === JSON.stringify(document)) return id;
     if (table === "posts")
       db.prepare(

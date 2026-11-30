@@ -14,6 +14,7 @@ import {
 import { api, formatDate } from "./api";
 import { Badge, Empty, ImagePicker, Modal } from "./ui";
 import type { Workspace, NewsletterEvent } from "./types";
+import { articleCover } from "../../data/blogImages";
 type Props = {
   workspace: Workspace;
   refresh: () => Promise<Workspace>;
@@ -613,6 +614,8 @@ export function WebsiteContent({
       author: "Psic. Cindy Alvarado Mondragón",
       category: "Neurodiversidad",
       body: "",
+      imageUrl: "",
+      imageAlt: "",
       language: "es",
       status: "draft",
     }),
@@ -804,6 +807,28 @@ export function WebsiteContent({
                 }
               />
             </label>
+            <div className="article-cover-editor">
+              <h3>Fotografía del artículo</h3>
+              <p>Elige una fotografía de la biblioteca o sube una nueva. Se mostrará junto al artículo en el blog.</p>
+              <ImagePicker
+                value={field(post, "imageUrl") || articleCover(field(post, "category"), post.language === "en").src}
+                onChange={(imageUrl) => setPost((p) => ({ ...p, imageUrl, imageAlt: "" }))}
+                workspace={workspace}
+                refresh={refresh}
+              />
+              <label className="nd-field">
+                Descripción de la fotografía
+                <input
+                  value={field(post, "imageAlt")}
+                  maxLength={300}
+                  placeholder={post.imageUrl ? "Describe brevemente lo que muestra la imagen" : articleCover(field(post, "category"), post.language === "en").alt}
+                  onChange={(e) => setPost((p) => ({ ...p, imageAlt: e.target.value }))}
+                />
+              </label>
+              <button className="nd-button" type="button" onClick={() => setPost((p) => ({ ...p, imageUrl: "", imageAlt: "" }))}>
+                Usar fotografía sugerida
+              </button>
+            </div>
             <label className="nd-field">
               Estado
               <select
@@ -826,6 +851,7 @@ export function WebsiteContent({
             {workspace.posts.length ? (
               workspace.posts.map((p) => (
                 <button key={field(p, "id")} onClick={() => setPost(p)}>
+                  <img className="article-library-cover" src={field(p, "imageUrl") || articleCover(field(p, "category"), p.language === "en").src} alt="" loading="lazy" />
                   <Badge value={field(p, "status")} />
                   <h3>{field(p, "title")}</h3>
                   <p>{field(p, "body").slice(0, 130)}</p>

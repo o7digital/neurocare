@@ -273,6 +273,24 @@ test("Olivia captures group lead directly, isolates visitor conversations and su
   );
 });
 
+test("article photos persist with drafts and publication, reject unsafe URLs and survive older clients", async (t) => {
+  const h = await harness();
+  t.after(() => h.app.close());
+  const { cookie } = await h.actor();
+  const post = { title: "Article with a photo", author: "Team", category: "Attention", body: "Original article text", language: "es", status: "draft", imageUrl: "/blog/attention.webp", imageAlt: "A notebook" };
+  const saved = await h.request("/api/admin/posts", { method: "POST", cookie, body: post });
+  assert.equal(saved.status, 200);
+  assert.equal((await h.request("/api/public/content")).data.posts.length, 0);
+  const { imageUrl, imageAlt, ...legacy } = post;
+  const published = await h.request("/api/admin/posts", { method: "POST", cookie, body: { ...legacy, id: saved.data.id, version: 1, status: "published" } });
+  assert.equal(published.status, 200);
+  const live = (await h.request("/api/public/content")).data.posts[0];
+  assert.equal(live.imageUrl, post.imageUrl);
+  assert.equal(live.imageAlt, post.imageAlt);
+  assert.equal(live.body, post.body);
+  assert.equal((await h.request("/api/admin/posts", { method: "POST", cookie, body: { ...post, imageUrl: "javascript:alert(1)" } })).status, 400);
+});
+
 test("published content is shared; drafts are private; concurrent edits are rejected", async (t) => {
   const h = await harness();
   t.after(() => h.app.close());

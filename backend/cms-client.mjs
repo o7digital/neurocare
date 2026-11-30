@@ -348,6 +348,8 @@ export function createCms(env, store, fetcher = fetch) {
           );
         const value = {
           ...data,
+          imageUrl: data.imageUrl ?? current?.imageUrl ?? "",
+          imageAlt: data.imageAlt ?? current?.imageAlt ?? "",
           id: data.id || randomUUID(),
           version: current ? current.version + 1 : 1,
           updated: new Date().toISOString(),

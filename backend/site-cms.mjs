@@ -110,7 +110,7 @@ export async function siteRoute({
     const file = url.searchParams.get("file") || "";
     if (
       file.includes("..") ||
-      !/^\/(?:_astro\/[a-zA-Z0-9._-]+\.css|fonts\/[a-zA-Z0-9._-]+\.(?:woff2?|ttf)|[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|avif|svg))$/.test(
+      !/^\/(?:_astro\/[a-zA-Z0-9._-]+\.css|fonts\/[a-zA-Z0-9._-]+\.(?:woff2?|ttf)|blog\/[a-zA-Z0-9_-]+\.webp|[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|avif|svg))$/.test(
         file,
       )
     )

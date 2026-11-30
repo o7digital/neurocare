@@ -17,6 +17,7 @@ const en = Astro.url.pathname.startsWith("/en");
   <div id="demo-post-list"></div>
 </section>
 <script>
+  import { articleCover } from '../data/blogImages';
   const section = document.querySelector<HTMLElement>("#demo-posts");
   const list = document.querySelector("#demo-post-list");
   if (section && list) {
@@ -26,6 +27,19 @@ const en = Astro.url.pathname.startsWith("/en");
     section.hidden = !posts.length;
     for (const post of posts) {
       const item = document.createElement("article");
+      const fallback = articleCover(post.category + ' ' + post.title, language === 'en');
+      const image = document.createElement('img');
+      image.src = post.imageUrl || fallback.src;
+      image.alt = post.imageAlt || (post.imageUrl ? '' : fallback.alt);
+      image.width = 960;
+      image.height = 600;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener('error', () => {
+        if (!image.src.endsWith(fallback.src)) { image.src = fallback.src; image.alt = fallback.alt; }
+      });
+      const copy = document.createElement('div');
+      copy.className = 'published-article-copy';
       const category = document.createElement("span");
       category.textContent = post.category;
       const heading = document.createElement("h3");
@@ -35,7 +49,8 @@ const en = Astro.url.pathname.startsWith("/en");
       const body = document.createElement("p");
       body.textContent = post.body;
       body.className = "demo-post-body";
-      item.append(category, heading, author, body);
+      copy.append(category, heading, author, body);
+      item.append(image, copy);
       list.append(item);
     }
     }).catch(() => {});
@@ -60,12 +75,20 @@ const en = Astro.url.pathname.startsWith("/en");
     color: var(--color-muted);
   }
   .demo-posts :global(article) {
-    padding: 25px;
+    display: grid;
+    grid-template-columns: minmax(220px, .45fr) minmax(0, 1fr);
+    overflow: hidden;
     background: var(--color-beige);
     border-radius: 10px;
     margin-top: 20px;
   }
-  .demo-posts :global(article > span) {
+  .demo-posts :global(article > img) {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+  }
+  .demo-posts :global(.published-article-copy) { padding: 28px; min-width: 0; }
+  .demo-posts :global(.published-article-copy > span) {
     font-size: 12px;
     color: var(--color-wine);
     font-weight: 700;
@@ -75,7 +98,7 @@ const en = Astro.url.pathname.startsWith("/en");
     font-size: 26px;
     margin: 10px 0;
   }
-  .demo-posts :global(article > p) {
+  .demo-posts :global(.published-article-copy > p) {
     font-size: 13px;
     color: var(--color-muted);
   }
@@ -84,5 +107,10 @@ const en = Astro.url.pathname.startsWith("/en");
     font-size: 16px;
     margin-top: 18px;
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 700px) {
+    .demo-posts :global(article) { grid-template-columns: 1fr; }
+    .demo-posts :global(article > img) { height: auto; aspect-ratio: 8 / 5; }
+    .demo-posts :global(.published-article-copy) { padding: 24px; }
   }
 </style>

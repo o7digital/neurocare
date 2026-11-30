@@ -8,8 +8,21 @@ import {
   canonicalPath,
 } from "../cms/site-engine.mjs";
 import { fixtureCms } from "./cms-fixture.mjs";
+import { siteRoute } from "../backend/site-cms.mjs";
 const sample =
   '<!doctype html><html lang="es"><head><title>Original</title><meta name="description" content="Antes"><meta property="og:title" content="Original"><link rel="stylesheet" href="/_astro/page.css"></head><body><header><a href="/#equipo">Equipo</a></header><main id="inicio"><h1>Conectar &amp; aprender</h1><p>Texto original</p><img src="/hero.webp" alt="Equipo"></main><script>window.live=true</script></body></html>';
+test("Directus article photos survive edits that omit the optional cover fields", async () => {
+  const { cms } = await fixtureCms({ catalog: [makeBundle(sample, "/")] });
+  const user = { id: "qa-owner" };
+  const post = { title: "Original title", author: "Team", category: "Sleep", body: "Original body", language: "es", status: "published", imageUrl: "/blog/sleep.webp", imageAlt: "A person resting" };
+  const id = await cms.savePost(post, user);
+  const { imageUrl, imageAlt, ...legacy } = post;
+  await cms.savePost({ ...legacy, id, version: 1, title: "Updated title" }, user);
+  const saved = (await cms.posts()).find((p) => p.id === id);
+  assert.equal(saved.imageUrl, imageUrl);
+  assert.equal(saved.imageAlt, imageAlt);
+  assert.equal(saved.body, post.body);
+});
 test("visual mapping survives unrelated pages and publishes safe text, images, links and SEO", () => {
   const b = makeBundle(sample, "/"),
     other = makeBundle(sample, "/otra/"),
@@ -120,4 +133,18 @@ test("unpublished photos remain private until a release references them", async 
     ),
     (e) => e.status === 400,
   );
+});
+test("studio serves local blog photographs and rejects other nested paths", async () => {
+  const request = (file) => siteRoute({
+    path: "/api/admin/site/preview-asset",
+    url: new URL("https://example.test/api/admin/site/preview-asset?file=" + encodeURIComponent(file)),
+    request: new Request("https://example.test/", { method: "GET" }),
+    cms: { configured: true },
+    env: { SITE_STATIC_DIR: new URL("../public", import.meta.url).pathname },
+  });
+  const response = await request("/blog/attention.webp");
+  assert.equal(response.headers.get("Content-Type"), "image/webp");
+  assert((await response.arrayBuffer()).byteLength > 1000);
+  for (const path of ["/blog/../../.env", "/blog/file.html", "/private/photo.webp"])
+    await assert.rejects(request(path), (e) => e.status === 404);
 });

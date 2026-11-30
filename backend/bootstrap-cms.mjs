@@ -85,6 +85,8 @@ const definitions = {
     fields: ["title", "author", "category", "language", "status"]
       .map((f) => field(f))
       .concat([
+        field("imageUrl", "string", { schema: { max_length: 2000 } }),
+        field("imageAlt", "string", { schema: { max_length: 300 } }),
         field("body", "text"),
         field("version", "integer"),
         field("updated", "timestamp"),

@@ -1,0 +1,74 @@
+{
+  "assessment": {
+    "src": "/blog/assessment.webp",
+    "alt": {
+      "es": "Conversación durante una consulta psicológica",
+      "en": "A conversation during a psychological consultation"
+    },
+    "source": "https://unsplash.com/photos/PYbWNtXcpjM",
+    "license": "https://unsplash.com/license"
+  },
+  "neuropsychiatry": {
+    "src": "/blog/neuropsychiatry.webp",
+    "alt": {
+      "es": "Modelo anatómico del cerebro",
+      "en": "An anatomical model of the brain"
+    },
+    "source": "https://unsplash.com/photos/JkAxfH5ktpw",
+    "license": "https://unsplash.com/license"
+  },
+  "approaches": {
+    "src": "/blog/approaches.webp",
+    "alt": {
+      "es": "Profesional escuchando a una persona en consulta",
+      "en": "A professional listening during a consultation"
+    },
+    "source": "https://unsplash.com/s/photos/mental-health-support",
+    "license": "https://unsplash.com/license"
+  },
+  "anxiety": {
+    "src": "/blog/anxiety.webp",
+    "alt": {
+      "es": "Árboles y vegetación de un parque",
+      "en": "Trees and greenery in a park"
+    },
+    "source": "https://unsplash.com/photos/a8P1-tUdTkk",
+    "license": "https://unsplash.com/license"
+  },
+  "attention": {
+    "src": "/blog/attention.webp",
+    "alt": {
+      "es": "Mano escribiendo en un cuaderno",
+      "en": "A hand writing in a notebook"
+    },
+    "source": "https://unsplash.com/photos/7KMmMCyn4sQ",
+    "license": "https://unsplash.com/license"
+  },
+  "sleep": {
+    "src": "/blog/sleep.webp",
+    "alt": {
+      "es": "Persona descansando en una habitación luminosa",
+      "en": "A person resting in a light-filled bedroom"
+    },
+    "source": "https://unsplash.com/photos/nWt1z1Ue86k",
+    "license": "https://unsplash.com/license"
+  },
+  "first-visit": {
+    "src": "/blog/first-visit.webp",
+    "alt": {
+      "es": "Profesional tomando notas durante una consulta",
+      "en": "A professional taking notes during a consultation"
+    },
+    "source": "https://www.pexels.com/photo/3958425/",
+    "license": "https://www.pexels.com/license/"
+  },
+  "cognition": {
+    "src": "/blog/cognition.webp",
+    "alt": {
+      "es": "Detalle de un modelo del cerebro humano",
+      "en": "Detail of a model of the human brain"
+    },
+    "source": "https://unsplash.com/s/photos/brain-maze",
+    "license": "https://unsplash.com/license"
+  }
+}

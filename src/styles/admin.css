@@ -1836,6 +1836,11 @@ body.nd-admin:before {
   margin: 0 0 17px;
   font-size: 14px;
 }
+.article-cover-editor { padding-block: 20px; border-top: 1px solid var(--line, #e4e0e6); }
+.article-cover-editor h3 { font-size: 16px; margin-bottom: 8px; }
+.article-cover-editor > p { font-size: 14px; color: #716569; margin-bottom: 16px; }
+.article-cover-editor .image-picker { margin-bottom: 16px; }
+.articles-library .article-library-cover { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 8px; margin-bottom: 16px; }
 .articles-library > button {
   display: block;
   width: 100%;

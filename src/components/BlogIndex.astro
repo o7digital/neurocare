@@ -1,6 +1,7 @@
 ---
 import { articlePages, englishArticlePages } from '../data/site';
 import DemoPosts from './DemoPosts.astro';
+import { articleCover } from '../data/blogImages';
 
 const isEnglish = Astro.url.pathname.startsWith('/en');
 const articles = isEnglish ? englishArticlePages : articlePages;
@@ -28,7 +29,12 @@ const copy = isEnglish
 
     <div class="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {articles.map((article) => (
-        <article class="flex h-full flex-col rounded-[18px] border border-sand bg-white p-7 shadow-[0_18px_45px_rgb(74_48_50_/_0.08)]">
+        <article class="blog-card flex h-full flex-col rounded-[18px] border border-sand bg-white p-7 shadow-[0_18px_45px_rgb(74_48_50_/_0.08)]">
+          <img
+            src={articleCover(article.slug, isEnglish).src}
+            alt={articleCover(article.slug, isEnglish).alt}
+            width="960" height="600" loading="lazy" decoding="async"
+          />
           <span class="mb-4 text-sm font-bold text-camel">{article.category}</span>
           <h2 class="mb-4 text-2xl font-semibold text-text">{article.title}</h2>
           <p class="mb-7 flex-1 leading-7 text-muted">{article.description}</p>
@@ -38,3 +44,15 @@ const copy = isEnglish
     </div>
   </section>
 </main>
+<style>
+  .blog-card { overflow: hidden; }
+  .blog-card > img {
+    width: calc(100% + 3.5rem);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    margin: -1.75rem -1.75rem 1.75rem;
+    background: var(--color-beige);
+  }
+</style>
