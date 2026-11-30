@@ -3,6 +3,7 @@ import { parse, parseFragment, serialize } from "parse5";
 import { createHash } from "node:crypto";
 import { richTextHtml, richTextStyles } from "./site-rich-text.mjs";
 import { renderSiteBlock, siteBlockStyles } from "./site-blocks.mjs";
+import { presentProgramContent } from "./program-content.mjs";
 export const digest = (value) =>
   createHash("sha256").update(String(value)).digest("hex");
 export const documentId = (path) => `page-${digest(path).slice(0, 24)}`;
@@ -273,6 +274,7 @@ export function applyValues(
       );
   };
   walk(doc);
+  presentProgramContent(doc);
   const main = (() => {
     const find = (node) =>
       node.tagName === "main"

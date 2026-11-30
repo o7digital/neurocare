@@ -5,6 +5,7 @@ import {
   safeTextLink,
   richTextStyles,
 } from "../../../../cms/site-rich-text.mjs";
+import { formatProgramContent } from "../../../../cms/program-content.mjs";
 export const targetKey = (target) =>
   target.key
     ? `text:${target.key}`
@@ -49,6 +50,7 @@ export function editorValue(element, { blocks = true } = {}) {
     )
       return "";
     const children = [...node.childNodes].map(visit).join("");
+    if (node.hasAttribute("data-program-layout")) return children;
     if (node.tagName === "BR") return "<br/>";
     if (["B", "STRONG"].includes(node.tagName))
       return `<strong>${children}</strong>`;
@@ -115,10 +117,17 @@ export function mountVisualEditor(
     row.rich
       ? editorValue(node, { blocks: row.block })
       : node.textContent.replace(/\n/g, " ");
-  const htmlOf = (row, value) => (row.rich ? safeHtml(value) : esc(value));
+  const htmlOf = (row, value) => row.programBody
+    ? formatProgramContent(value)
+    : row.rich ? safeHtml(value) : esc(value);
   const anyEditable = () =>
     rows.some((row) => canEdit(row.target)) ||
     photos.some((row) => canEdit(row));
+  const appliedValues = new WeakMap();
+  const renderText = (row, node, value) => {
+    node.innerHTML = htmlOf(row, value);
+    appliedValues.set(node, value);
+  };
   const targets = new Map(),
     imageNodes = new Map();
   let doc,
@@ -157,11 +166,12 @@ export function mountVisualEditor(
   function change(row, value, origin) {
     if (!canEdit(row.target)) return;
     if (valueOf(row.target) !== value) onText(row.target, value);
+    if (origin) appliedValues.set(origin, value);
     for (const node of targets.get(targetKey(row.target)) || [])
-      if (node !== origin) node.innerHTML = htmlOf(row, value);
+      if (node !== origin) renderText(row, node, value);
     const input = inspector.querySelector("[data-visual-text]");
     if (input && input !== origin && selected?.row === row)
-      input.innerHTML = htmlOf(row, value);
+      renderText(row, input, value);
     status();
   }
   function rememberSelection(node, row) {
@@ -210,6 +220,7 @@ export function mountVisualEditor(
     highlight(nodes[0]);
     inspector.innerHTML = `<span class="visual-kind">TEXTO DEL SITIO</span><h2>${esc(row.label)}</h2><div class="visual-text-input" data-visual-text contenteditable="${row.rich ? "true" : "plaintext-only"}" role="textbox" aria-multiline="true" aria-label="Texto seleccionado" spellcheck="true">${htmlOf(row, valueOf(row.target))}</div><p>Escribe en la página o aquí. Usa la barra superior para dar formato al texto seleccionado.</p>${nodes.length ? '<button type="button" class="button quiet" data-focus-visual>Ir al texto</button>' : "<p>Este texto pertenece a un control o contenido desplegable de la sección.</p>"}`;
     const input = inspector.querySelector("[data-visual-text]");
+    appliedValues.set(input, valueOf(row.target));
     if (
       onConvertText &&
       row.rich &&
@@ -449,7 +460,8 @@ export function mountVisualEditor(
       node.setAttribute("aria-label", row.label);
       node.setAttribute("aria-multiline", "true");
       node.spellcheck = true;
-      node.innerHTML = htmlOf(row, valueOf(target));
+      row.programBody = !!node.closest("[data-program-body]");
+      renderText(row, node, valueOf(target));
       if (!targets.has(key)) targets.set(key, []);
       targets.get(key).push(node);
       listen(node, "focus", () => {
@@ -713,17 +725,17 @@ export function mountVisualEditor(
     refresh() {
       for (const row of rows)
         for (const node of targets.get(targetKey(row.target)) || [])
-          if (readValue(row, node) !== valueOf(row.target)) {
-            node.innerHTML = htmlOf(row, valueOf(row.target));
+          if ((row.programBody ? appliedValues.get(node) : readValue(row, node)) !== valueOf(row.target)) {
+            renderText(row, node, valueOf(row.target));
             if (activeEditor?.node === node) activeEditor.range = null;
           }
       const input = inspector.querySelector("[data-visual-text]");
       if (
         input &&
         selected?.kind === "text" &&
-        readValue(selected.row, input) !== valueOf(selected.row.target)
+        (selected.row.programBody ? appliedValues.get(input) : readValue(selected.row, input)) !== valueOf(selected.row.target)
       ) {
-        input.innerHTML = htmlOf(selected.row, valueOf(selected.row.target));
+        renderText(selected.row, input, valueOf(selected.row.target));
         if (activeEditor?.node === input) activeEditor.range = null;
       }
       applyPhotos();
