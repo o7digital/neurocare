@@ -91,6 +91,7 @@ export default function SiteStudio({
     [section, setSection] = useState("all"),
     [tab, setTab] = useState("visual"),
     [busy, setBusy] = useState(false),
+    [publishing, setPublishing] = useState(false),
     [dirty, setDirty] = useState(0),
     [editVersion, setEditVersion] = useState(0),
     [syncError, setSyncError] = useState(""),
@@ -614,12 +615,14 @@ export default function SiteStudio({
       ),
     );
   };
-  const published = relevant.every(
-    (p) => data?.publishedRevisions?.[p.id] === p.revision,
-  );
+  const published =
+    !dirty &&
+    relevant.length > 0 &&
+    relevant.every((p) => data?.publishedRevisions?.[p.id] === p.revision);
   const seo = { ...page?.draft.seo, ...pending.current[selected]?.seo };
   const publish = async () => {
     await save();
+    setPublishing(true);
     setBusy(true);
     try {
       const current = dataRef.current;
@@ -636,6 +639,7 @@ export default function SiteStudio({
       await load();
       notify("Página publicada. El sitio ya usa esta versión.");
     } finally {
+      setPublishing(false);
       setBusy(false);
     }
   };
@@ -654,7 +658,7 @@ export default function SiteStudio({
             onClick={() => void execute(() => save())}
           >
             <Save size={15} />
-            {busy ? "Guardando…" : "Guardar cambios"}
+            {busy && !publishing ? "Guardando…" : "Guardar cambios"}
           </button>
           <button
             className="nd-button primary"
@@ -662,18 +666,22 @@ export default function SiteStudio({
             onClick={() => void execute(publish)}
           >
             <Upload size={15} />
-            Publicar página
+            {publishing ? "Publicando…" : "Publicar página"}
           </button>
         </div>
       </header>
       <div className="site-sync-status" role="status">
         {syncError
           ? `No se pudo guardar: ${syncError} Tus cambios siguen aquí.`
-          : busy
-            ? "Guardando el borrador compartido…"
-            : dirty
-              ? "Cambios pendientes de guardar…"
-              : "Borrador compartido · guardado automático · sincronizado con el equipo"}
+          : publishing
+            ? "Publicando la página…"
+            : busy
+              ? "Guardando el borrador compartido…"
+              : dirty
+                ? "Cambios pendientes de guardar…"
+                : published
+                  ? "Página publicada · sin cambios pendientes"
+                  : "Borrador guardado · pendiente de publicar"}
       </div>
       {conflict && (
         <div className="site-conflict" role="alert">
