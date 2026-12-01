@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { getSiteContent } from '../data/site';
+import { keywordsForPage } from '../data/seoKeywords';
 import OliviaAI from '../components/OliviaAI.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
 
@@ -139,7 +140,7 @@ const englishKeywords = [
 const {
   title = `${doctorProfile.brandName} | Psiquiatría y Neuropsiquiatría en San Ángel`,
   description = 'Psiquiatría y neuropsiquiatría en San Ángel, CDMX. Valoración integral, atención humana y tratamientos personalizados basados en evidencia científica.',
-  keywords = isEnglish ? englishKeywords : spanishKeywords,
+  keywords = keywordsForPage(isEnglish ? englishKeywords : spanishKeywords, Astro.url.pathname),
   alternateUrls,
   schemaType = 'Physician',
   lang = isEnglish ? 'en' : 'es-MX',
