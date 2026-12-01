@@ -20,6 +20,8 @@ The expanded course header uses a three-photograph collage with teal, coral and 
 
 ## Operations
 
+All eight built-in blog articles have a responsive cover in both languages, using the same topic photographs as their blog cards. **Artículos del sitio → Artículos del blog** opens each article directly in Site Studio, including its language. Article covers are native image fields and follow the normal private-draft/publication flow. The blog cards and individual article photographs can be edited on their respective pages. Refresh the sixteen article catalogues and companion documents additively when introducing these fields; preserve existing field IDs, drafts, revisions and published snapshots.
+
 - Public unified admin: `https://neurodiversa.mx/admin/`.
 - Native owner Directus console: `https://olivia.o7digitalgroup.com/neurodiversa-cms/admin`.
 - Compose services `cms` and `cms-database` use private `.env.cms`, `.env.cms-db`; the backend uses private `.env.cms-backend`. These files are runtime secrets, never source files. The owner account is separate from the backend session and uses the owner's existing authorized credentials. The backend's service identity has content/file permissions and no native admin access.

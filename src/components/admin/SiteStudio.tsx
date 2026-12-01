@@ -82,7 +82,11 @@ export default function SiteStudio({
 }) {
   const [data, setData] = useState<SiteData | null>(null),
     [selected, setSelected] = useState(""),
-    [locale, setLocale] = useState("es"),
+    [locale, setLocale] = useState(() =>
+      new URLSearchParams(window.location.search).get("page")?.startsWith("/en/")
+        ? "en"
+        : "es",
+    ),
     [query, setQuery] = useState(""),
     [section, setSection] = useState("all"),
     [tab, setTab] = useState("visual"),
@@ -132,6 +136,9 @@ export default function SiteStudio({
     setSelected(
       (current) =>
         current ||
+        value.pages.find(
+          (p) => p.path === new URLSearchParams(window.location.search).get("page"),
+        )?.id ||
         value.pages.find((p) => p.path === "/")?.id ||
         value.pages.find((p) => p.path)?.id ||
         "",

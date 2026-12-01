@@ -15,6 +15,7 @@ import { api, formatDate } from "./api";
 import { Badge, Empty, ImagePicker, Modal } from "./ui";
 import type { Workspace, NewsletterEvent } from "./types";
 import { articleCover } from "../../data/blogImages";
+import { articlePages, englishArticlePages } from "../../data/site";
 type Props = {
   workspace: Workspace;
   refresh: () => Promise<Workspace>;
@@ -847,6 +848,24 @@ export function WebsiteContent({
             </button>
           </form>
           <section className="articles-library">
+            <h2>Artículos del blog</h2>
+            <p className="article-pages-help">
+              Edita el texto y la fotografía que aparece al abrir cada artículo.
+              Guarda el borrador y pulsa Publicar página para mostrar los cambios.
+            </p>
+            {[...articlePages, ...englishArticlePages].map((article) => (
+              <a
+                className="article-page-link"
+                key={article.href}
+                href={`/admin/?page=${encodeURIComponent(article.href)}#site`}
+              >
+                <strong>{article.title}</strong>
+                <span>
+                  {article.href.startsWith("/en/") ? "English" : "Español"}
+                  {" · Editar texto y fotografía"}
+                </span>
+              </a>
+            ))}
             <h2>Biblioteca del sitio</h2>
             {workspace.posts.length ? (
               workspace.posts.map((p) => (

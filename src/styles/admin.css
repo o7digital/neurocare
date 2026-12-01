@@ -1836,6 +1836,34 @@ body.nd-admin:before {
   margin: 0 0 17px;
   font-size: 14px;
 }
+.articles-library .article-pages-help {
+  font-size: 14px;
+  color: #716569;
+  margin-bottom: 16px;
+}
+.article-page-link {
+  display: block;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e1e6ee;
+  border-radius: 9px;
+  color: #43343a;
+  text-decoration: none;
+}
+.article-page-link:hover,
+.article-page-link:focus-visible {
+  border-color: #87424d;
+}
+.article-page-link strong,
+.article-page-link span {
+  display: block;
+  font-size: 14px;
+}
+.article-page-link span {
+  margin-top: 8px;
+  color: #716569;
+}
 .article-cover-editor { padding-block: 20px; border-top: 1px solid var(--line, #e4e0e6); }
 .article-cover-editor h3 { font-size: 16px; margin-bottom: 8px; }
 .article-cover-editor > p { font-size: 14px; color: #716569; margin-bottom: 16px; }

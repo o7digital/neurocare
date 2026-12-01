@@ -82,9 +82,10 @@ Olivia · Channel manager centraliza las conversaciones del chat del sitio y el 
 Artículos del sitio reúne los borradores y las lecturas del equipo.
 
 1. Abre Artículos del sitio y prepara un artículo nuevo o selecciona uno de la Biblioteca del sitio.
-2. Completa el título, la autora, el idioma, la categoría y el contenido.
-3. Elige Borrador privado y pulsa Guardar artículo para seguir trabajando sin publicarlo.
-4. Cuando esté revisado, selecciona Publicado en el blog y vuelve a pulsar Guardar artículo. Comprueba el resultado con Ver en el sitio.
+2. Para actualizar una lectura existente del blog, utiliza Editar texto y fotografía en Artículos del blog. Se abrirá su página en el Editor visual: haz clic en la fotografía para reemplazarla, guarda el borrador y pulsa Publicar página.
+3. Completa el título, la autora, el idioma, la categoría y el contenido.
+4. Elige Borrador privado y pulsa Guardar artículo para seguir trabajando sin publicarlo.
+5. Cuando esté revisado, selecciona Publicado en el blog y vuelve a pulsar Guardar artículo. Comprueba el resultado con Ver en el sitio.
 
 > El estado elegido al guardar determina si el artículo se muestra al público. Revisa también el idioma antes de publicar.
 

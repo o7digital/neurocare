@@ -84,6 +84,7 @@
       "summary": "Artículos del sitio reúne los borradores y las lecturas del equipo.",
       "steps": [
         "Abre Artículos del sitio y prepara un artículo nuevo o selecciona uno de la Biblioteca del sitio.",
+        "Para actualizar una lectura existente del blog, utiliza Editar texto y fotografía en Artículos del blog. Se abrirá su página en el Editor visual: haz clic en la fotografía para reemplazarla, guarda el borrador y pulsa Publicar página.",
         "Completa el título, la autora, el idioma, la categoría y el contenido.",
         "Elige Borrador privado y pulsa Guardar artículo para seguir trabajando sin publicarlo.",
         "Cuando esté revisado, selecciona Publicado en el blog y vuelve a pulsar Guardar artículo. Comprueba el resultado con Ver en el sitio."
