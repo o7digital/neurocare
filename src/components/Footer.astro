@@ -52,6 +52,42 @@ const footerKeywords = isEnglish
       'síntomas cognitivos valoración en San Ángel CDMX',
       'problemas de memoria valoración en San Ángel CDMX',
     ];
+const additionalKeywords = isEnglish
+  ? {
+      psychology: [
+        'Cindy Alvarado Mondragón psychologist in San Ángel',
+        'neuropsychological assessment for adults in San Ángel',
+        'neuropsychological assessment for adolescents in San Ángel',
+        'acceptance and commitment therapy ACT in San Ángel',
+      ],
+      peers: [
+        'PEERS course in San Ángel Mexico City',
+        'PEERS program for young adults Mexico City',
+        'social skills for young adults in San Ángel',
+        'social skills group ages 18 to 35 Mexico City',
+      ],
+    }
+  : {
+      psychology: [
+        'Cindy Alvarado Mondragón psicóloga en San Ángel',
+        'evaluación neuropsicológica para adultos en San Ángel',
+        'evaluación neuropsicológica para adolescentes en San Ángel',
+        'terapia de aceptación y compromiso ACT en San Ángel',
+      ],
+      peers: [
+        'curso PEERS en San Ángel CDMX',
+        'programa PEERS para adultos jóvenes CDMX',
+        'habilidades sociales para adultos jóvenes en San Ángel',
+        'grupo de habilidades sociales de 18 a 35 años CDMX',
+      ],
+    };
+const footerKeywordLinks = [
+  ...additionalKeywords.psychology.map((text) => ({ text, href: `${homeHref}#la-psicologa` })),
+  ...additionalKeywords.peers.map((text) => ({
+    text,
+    href: isEnglish ? '/en/programs/social-skills/' : '/programas/habilidades-sociales/',
+  })),
+];
 ---
 
 <footer class="bg-burgundy py-16 pb-7 text-cream">
@@ -98,6 +134,12 @@ const footerKeywords = isEnglish
         <>
           <span>{keyword}</span>
           {index < footerKeywords.length - 1 && <span class="px-2 text-cream/18">·</span>}
+        </>
+      ))}
+      {footerKeywordLinks.map(({ text, href }) => (
+        <>
+          <span class="px-2 text-cream/18">·</span>
+          <a class="footer-keyword-link underline decoration-cream/25 underline-offset-4 hover:text-cream/75 focus-visible:text-cream/90" href={href}>{text}</a>
         </>
       ))}
     </div>
