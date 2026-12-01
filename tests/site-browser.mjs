@@ -34,6 +34,10 @@ try {
     ),
     title = frame.locator("h1 [data-studio-editable]").first();
   await title.waitFor();
+  await page.getByRole("button", { name: "Desbloquear SEO", exact: true }).click();
+  await page.getByLabel("Contraseña de administración", { exact: true }).fill("Neurodiversa-QA-only-2026!");
+  await page.getByRole("button", { name: "Desbloquear campos rojos", exact: true }).click();
+  await page.getByRole("button", { name: "Volver a proteger SEO", exact: true }).waitFor();
   const original = await title.textContent();
   assert(original.trim());
   assert.equal(

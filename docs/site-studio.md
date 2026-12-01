@@ -8,6 +8,8 @@ Photographs use the existing optimized upload. MP4/WebM files up to 50 MB use au
 
 ## Drafts and publication
 
+The editor uses green outlines for body text and links, blue for photographs and videos, and red for SEO headings and page metadata. Owners unlock red fields with their administration password for a 15-minute session-bound grant; the backend rejects protected saves and publications without that grant. Other sessions and editors retain green/blue access. Image alternative descriptions are editable in the blue inspector. Expandable biographies open in editing mode. Publication waits for pending saves and verifies the published revisions before confirming success.
+
 Directus 12.6.1 is dedicated to Neuro Diversa, with its own PostgreSQL database and persistent upload volume. `site_pages` holds the field catalogue and versioned drafts, `site_releases` stores publication snapshots and `site_settings.active_release` selects the live version. `site_posts` holds the existing article module. A publication includes only the selected page, its language's shared elements and the shared program information. Other page drafts stay private. Concurrent draft versions are checked before saving/publishing.
 
 Draft changes save automatically after a short pause and other open sessions refresh every four seconds and on window focus. Different fields can merge across revisions; changes to the same field or block structure display both versions and require the operator to choose. Saving keeps edits made while the request is in flight. Blocks live inside the existing draft JSON and publication snapshots, requiring no schema reset or replacement of existing catalogues. **Publicar página** remains the explicit action that exposes a draft on the public site.

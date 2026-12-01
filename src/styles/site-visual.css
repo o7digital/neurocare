@@ -177,6 +177,15 @@
   border-left: 1px solid var(--line);
   background: #fff;
 }
+.visual-inspector-content[data-zone="seo"] .visual-text-input { border-color: #c13345; background: #fff1f2; color: #8c2132; }
+.visual-inspector-content[data-zone="seo"] .visual-kind { color: #a1263b; }
+.visual-inspector-content[data-zone="text"] .visual-text-input { border-color: #218551; background: #f1fbf5; color: #1e653f; }
+.visual-inspector-content[data-zone="media"] .visual-kind { color: #2457bb; }
+.visual-outline [data-zone="seo"] { border-left: 4px solid #c13345; }
+.visual-outline [data-zone="text"] { border-left: 4px solid #218551; }
+.visual-outline [data-zone="media"] { border-left: 4px solid #2563eb; }
+.visual-media-label { display: grid; gap: 8px; margin-top: 20px; font-size: 14px; color: #2457bb; }
+.visual-media-label input { min-width: 0; width: 100%; padding: 10px; border: 1px solid #91b4f2; border-radius: 6px; background: #f0f6ff; color: #24384f; font: inherit; }
 .visual-inspector-tabs {
   position: sticky;
   top: 0;

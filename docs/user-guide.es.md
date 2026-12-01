@@ -25,12 +25,13 @@ Todo el trabajo diario está reunido en un mismo espacio privado.
 El Editor visual del sitio muestra las páginas con su diseño real. El contenido se guarda en Directus.
 
 1. Selecciona Español o English y después la página que quieras modificar. Usa Buscar página si no la encuentras en la lista.
-2. Deja Toda la página seleccionada o elige una sección para centrarte en su contenido.
-3. Haz clic en un texto y escribe sobre el diseño. El panel Editar permite ajustar el texto seleccionado; Contenido muestra la lista de textos, enlaces y fotografías de la sección.
-4. Para cambiar un enlace, busca la entrada Enlace en Contenido y modifica su dirección. Las direcciones de las páginas del propio sitio comienzan por /.
-5. Haz clic en una fotografía, elige Subir una fotografía y selecciona un archivo JPG, PNG, WebP o AVIF de hasta 25 MB. El editor prepara la imagen y muestra el resultado.
-6. Revisa el diseño con Ordenador, Tableta y Móvil. Vista previa permite comprobar el resultado sin editar; Editar página vuelve al modo de edición.
-7. Pulsa Guardar cambios para conservar el borrador. Cuando la página esté revisada, pulsa Publicar página y abre Ver sitio para comprobar el resultado público.
+2. Las zonas verdes son textos y enlaces editables; las azules son fotografías y vídeos. Las zonas rojas protegen títulos y ajustes SEO: la cuenta de administración debe pulsar Desbloquear SEO y confirmar su contraseña. El permiso dura 15 minutos en esa sesión.
+3. Deja Toda la página seleccionada o elige una sección para centrarte en su contenido.
+4. Haz clic en un texto y escribe sobre el diseño. El panel Editar permite ajustar el texto seleccionado; Contenido muestra la lista de textos, enlaces y fotografías de la sección.
+5. Para cambiar un enlace, busca la entrada Enlace en Contenido y modifica su dirección. Las direcciones de las páginas del propio sitio comienzan por /.
+6. Haz clic en una fotografía, elige Subir una fotografía y selecciona un archivo JPG, PNG, WebP o AVIF de hasta 25 MB. El editor prepara la imagen y muestra el resultado.
+7. Revisa el diseño con Ordenador, Tableta y Móvil. Vista previa permite comprobar el resultado sin editar; Editar página vuelve al modo de edición.
+8. Pulsa Guardar cambios para conservar el borrador. Cuando la página esté revisada, pulsa Publicar página y abre Ver sitio para comprobar el resultado público.
 
 > Guardar cambios conserva un borrador privado. Publicar página actualiza la página elegida y sus elementos compartidos: navegación y pie de página del idioma, e información común del programa. Los borradores de otras páginas siguen privados. Español y English se revisan por separado.
 

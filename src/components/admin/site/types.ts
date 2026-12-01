@@ -9,6 +9,8 @@ export type SiteField = {
   source: string;
   sourceHash: string;
   runtime?: string;
+  zone?: "seo" | "text" | "media";
+  altId?: string;
 };
 export type SiteDraft = {
   values: Record<string, string>;
@@ -44,4 +46,10 @@ export type SiteData = {
   release: string;
   directusUrl: string;
   publishedRevisions?: Record<string, number>;
+  seoAccess?: SeoAccess;
+};
+export type SeoAccess = {
+  eligible: boolean;
+  unlocked: boolean;
+  until: number | null;
 };

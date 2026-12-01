@@ -51,7 +51,14 @@ export function makeBundle(html, path) {
     sections = new Map();
   let title = "",
     description = "";
-  const visit = (node, trail = "", section = "page", heading = "") => {
+  const visit = (
+    node,
+    trail = "",
+    section = "page",
+    heading = "",
+    protectedContent = false,
+  ) => {
+    protectedContent ||= attr(node, "data-seo-zone") === "true";
     if (
       ignored.has(node.tagName) ||
       attr(node, "id") === "neurodiversa-olivia" ||
@@ -113,6 +120,12 @@ export function makeBundle(html, path) {
           label: label || heading || value.slice(0, 70),
           source: value,
           sourceHash: digest(`${kind}:${value}`),
+          zone:
+            kind === "image" || kind === "alt"
+              ? "media"
+              : protectedContent || /\/h[1-6]\[\d+\]/.test(trail)
+                ? "seo"
+                : "text",
           ...(runtime ? { runtime: `program.${runtime}` } : {}),
           ...extra,
         };
@@ -127,6 +140,14 @@ export function makeBundle(html, path) {
         attr(node, "alt") || heading || "Fotografía",
         { alt: attr(node, "alt") || "" },
       );
+      const alternative = add(
+        "alt",
+        attr(node, "alt") || "",
+        "alt",
+        `Descripción de la fotografía: ${row.label}`,
+      );
+      row.altId = alternative.id;
+      setAttr(node, "data-studio-alt", alternative.id);
       setAttr(
         node,
         "data-studio-image",
@@ -139,10 +160,12 @@ export function makeBundle(html, path) {
       !/^javascript:/i.test(attr(node, "href"))
     ) {
       const href = attr(node, "href");
-      if (!(
-        (norm(textOf(node)) === "EN" || norm(textOf(node)) === "ES") &&
-        /^\//.test(href)
-      )) {
+      if (
+        !(
+          (norm(textOf(node)) === "EN" || norm(textOf(node)) === "ES") &&
+          /^\//.test(href)
+        )
+      ) {
         const row = add(
           "link",
           href,
@@ -180,7 +203,7 @@ export function makeBundle(html, path) {
         child.parentNode = wrapper;
         return wrapper;
       }
-      visit(child, next, section, heading);
+      visit(child, next, section, heading, protectedContent);
       return child;
     });
   };
@@ -189,6 +212,24 @@ export function makeBundle(html, path) {
     if (node.tagName === "title") title = textOf(node);
     if (node.tagName === "meta" && attr(node, "name") === "description")
       description = attr(node, "content") || "";
+    if (node.tagName === "meta" && attr(node, "name") === "keywords") {
+      const key = digest("metadata:keywords").slice(0, 24),
+        value = attr(node, "content") || "";
+      fields.push({
+        id: `${pageId}:${key}`,
+        key,
+        document: pageId,
+        page: pageId,
+        kind: "text",
+        zone: "seo",
+        section: "seo",
+        label: "Palabras clave SEO",
+        runtime: "seo.keywords",
+        source: value,
+        sourceHash: digest(`text:${value}`),
+      });
+      setAttr(node, "data-studio-meta", `${pageId}:${key}`);
+    }
     for (const child of node.childNodes || [])
       if (node.tagName !== "script") meta(child);
   };
@@ -261,6 +302,12 @@ export function applyValues(
           );
       }
     }
+    const alternative = attr(node, "data-studio-alt");
+    if (alternative && Object.hasOwn(values, alternative))
+      setAttr(node, "alt", values[alternative]);
+    const metadata = attr(node, "data-studio-meta");
+    if (metadata && Object.hasOwn(values, metadata))
+      setAttr(node, "content", values[metadata]);
     const link = attr(node, "data-site-link");
     if (link && Object.hasOwn(values, link))
       setAttr(node, "href", String(values[link]));
@@ -268,9 +315,14 @@ export function applyValues(
     if (!preview && node.attrs)
       node.attrs = node.attrs.filter(
         (a) =>
-          !["data-studio-text", "data-studio-image", "data-site-link"].includes(
-            a.name,
-          ),
+          ![
+            "data-studio-text",
+            "data-studio-image",
+            "data-studio-alt",
+            "data-studio-meta",
+            "data-seo-zone",
+            "data-site-link",
+          ].includes(a.name),
       );
   };
   walk(doc);
@@ -432,8 +484,16 @@ export function cleanPreview(html, path) {
     {
       nodeName: "#text",
       parentNode: style,
-      value:
-        "html{scroll-behavior:auto!important}*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}nd-edit{display:inline}[data-studio-editable]{outline:none;cursor:text;white-space:normal}[data-studio-editable]:hover{outline:2px solid #87424d;outline-offset:3px}[data-studio-editable]:focus,[data-studio-selected]{outline:2px solid #ba9861!important;outline-offset:3px}[data-studio-photo]{cursor:pointer}[data-studio-photo]:hover{outline:3px solid #87424d;outline-offset:-3px}body[data-studio-readonly] [data-studio-editable]:hover,body[data-studio-readonly] [data-studio-photo]:hover{outline:none}.preview-banner,.mobile-bottom-cta{display:none!important}",
+      value: `html{scroll-behavior:auto!important}*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}nd-edit{display:inline}
+        [data-studio-editable]{outline:1px dashed #21855188;outline-offset:2px;cursor:text;white-space:normal}
+        [data-studio-editable]:hover,[data-studio-editable]:focus,[data-studio-selected]{outline:2px solid #218551!important;outline-offset:3px}
+        [data-studio-kind="seo"][data-studio-editable]{outline-color:#c13345;background:#fff1f280}
+        [data-studio-kind="seo"][data-studio-editable]:hover,[data-studio-kind="seo"][data-studio-editable]:focus,[data-studio-kind="seo"][data-studio-selected]{outline-color:#c13345!important}
+        [data-studio-locked]{cursor:help}
+        [data-studio-photo],[data-studio-video]{outline:2px solid #2563eb;outline-offset:-2px;cursor:pointer}
+        [data-studio-kind="media"][data-studio-selected],[data-studio-photo]:hover,[data-studio-video]:hover{outline:3px solid #2563eb!important;outline-offset:-3px}
+        body[data-studio-readonly] [data-studio-kind],body[data-studio-readonly] [data-studio-selected]{outline:none!important;background-color:transparent}
+        .preview-banner,.mobile-bottom-cta{display:none!important}`,
     },
   ];
   head.childNodes.push(style);

@@ -43,7 +43,7 @@ export function videoEmbed(value) {
   return "";
 }
 export function renderSiteBlock(block, { preview = false } = {}) {
-  const attrs = `class="nd-page-block" data-site-block="${esc(block.id)}"`;
+  const attrs = `class="nd-page-block" data-site-block="${esc(block.id)}"${preview && block.type === "video" ? ` data-studio-video="${esc(JSON.stringify({ collection: "block", id: block.id }))}"` : ""}`;
   if (block.type === "columns") {
     const count = block.columns === 3 ? 3 : 2;
     return `<div ${attrs} style="--nd-columns:${count}"><div class="nd-block-columns">${Array.from({ length: count }, (_, i) => `<div class="nd-block-column">${(block.children?.[i] || []).map((child) => renderSiteBlock(child, { preview })).join("")}</div>`).join("")}</div></div>`;

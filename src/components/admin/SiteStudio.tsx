@@ -17,17 +17,21 @@ import { api, ApiError } from "./api";
 import { Empty } from "./ui";
 import { mountVisualEditor, visualEditorMarkup } from "./site/visual-editor.js";
 import PageBlocks, { flattenBlocks, updateBlock } from "./site/PageBlocks";
+import SeoAccess from "./site/SeoAccess";
+import { fieldZone } from "../../../cms/site-zones.mjs";
 import type {
   SiteBlock,
   SiteData,
   SiteDraft,
   SiteField,
   SitePage,
+  SeoAccess as SeoAccessState,
 } from "./site/types";
 const sectionNames: Record<string, string> = {
   navigation: "Navegación",
   footer: "Pie de página",
   page: "Contenido principal",
+  seo: "SEO · Palabras clave",
   inicio: "Inicio",
   equipo: "Nuestro equipo",
   grupos: "Programa grupal",
@@ -83,7 +87,9 @@ export default function SiteStudio({
   const [data, setData] = useState<SiteData | null>(null),
     [selected, setSelected] = useState(""),
     [locale, setLocale] = useState(() =>
-      new URLSearchParams(window.location.search).get("page")?.startsWith("/en/")
+      new URLSearchParams(window.location.search)
+        .get("page")
+        ?.startsWith("/en/")
         ? "en"
         : "es",
     ),
@@ -115,6 +121,7 @@ export default function SiteStudio({
     dataRef = useRef(data),
     busyRef = useRef(busy),
     savingRef = useRef<Promise<void> | null>(null),
+    publishingRef = useRef(false),
     visualRef = useRef<ReturnType<typeof mountVisualEditor> | null>(null),
     loadSequence = useRef(0),
     prefs = useRef({
@@ -124,8 +131,16 @@ export default function SiteStudio({
     }),
     selectedRef = useRef(selected);
   dataRef.current = data;
-  busyRef.current = busy;
+  busyRef.current = busy || publishing;
   selectedRef.current = selected;
+  const changeSeoAccess = useCallback((access: SeoAccessState) => {
+    if (!dataRef.current) return;
+    const next = { ...dataRef.current, seoAccess: access };
+    dataRef.current = next;
+    setData(next);
+    setSyncError("");
+    visualRef.current?.refresh();
+  }, []);
   const load = useCallback(async () => {
     const sequence = ++loadSequence.current;
     const value = await api<SiteData>("admin/site/pages");
@@ -138,7 +153,9 @@ export default function SiteStudio({
       (current) =>
         current ||
         value.pages.find(
-          (p) => p.path === new URLSearchParams(window.location.search).get("page"),
+          (p) =>
+            !!p.path &&
+            p.path === new URLSearchParams(window.location.search).get("page"),
         )?.id ||
         value.pages.find((p) => p.path === "/")?.id ||
         value.pages.find((p) => p.path)?.id ||
@@ -152,7 +169,11 @@ export default function SiteStudio({
   }, [load]);
   useEffect(() => {
     const refresh = () => {
-      if (document.visibilityState === "visible" && !savingRef.current)
+      if (
+        document.visibilityState === "visible" &&
+        !savingRef.current &&
+        !publishingRef.current
+      )
         void load().catch((e) => setSyncError(e.message));
     };
     const interval = window.setInterval(refresh, 4000);
@@ -388,6 +409,7 @@ export default function SiteStudio({
     } finally {
       savingRef.current = null;
     }
+    if (!automatic && Object.keys(pending.current).length) await save();
   };
   const saveRef = useRef(save);
   saveRef.current = save;
@@ -446,7 +468,7 @@ export default function SiteStudio({
       },
       rows: [
         ...visibleFields
-          .filter((f) => f.kind !== "image")
+          .filter((f) => f.kind !== "image" && f.kind !== "alt")
           .map((f) => ({
             label: f.label,
             target: { key: f.id },
@@ -463,7 +485,12 @@ export default function SiteStudio({
       photos: [
         ...visibleFields
           .filter((f) => f.kind === "image")
-          .map((f) => ({ collection: f.document, id: f.key, label: f.label })),
+          .map((f) => ({
+            collection: f.document,
+            id: f.key,
+            label: f.label,
+            altKey: f.altId,
+          })),
         ...flattenBlocks(page.draft.blocks || [])
           .filter((b) => b.type === "image")
           .map((b) => ({
@@ -472,6 +499,29 @@ export default function SiteStudio({
             label: b.alt || "Fotografía del bloque",
           })),
       ],
+      videos: flattenBlocks(page.draft.blocks || [])
+        .filter((b) => b.type === "video")
+        .map((b) => ({
+          collection: "block",
+          id: b.id,
+          label: b.caption || "Vídeo",
+        })),
+      guidanceFor: (target) =>
+        fieldZone(
+          fieldMap.current.get(
+            target.key || `${target.collection}:${target.id}`,
+          ),
+        ),
+      canEdit: (target) => {
+        const field = fieldMap.current.get(
+          target.key || `${target.collection}:${target.id}`,
+        );
+        const access = dataRef.current?.seoAccess;
+        return (
+          fieldZone(field) !== "seo" ||
+          !!(access?.unlocked && access.until && access.until > Date.now())
+        );
+      },
       valueOf: (t) => valueOf(t.key),
       photoOf: (row) => {
         const current = dataRef.current?.pages.find(
@@ -488,6 +538,47 @@ export default function SiteStudio({
         return value.startsWith("cms:")
           ? `/api/admin/site/asset/${value.slice(4)}`
           : value;
+      },
+      photoAlt: (row) =>
+        row.collection === "block"
+          ? flattenBlocks(
+              pending.current[selectedRef.current]?.blocks ||
+                dataRef.current?.pages.find((p) => p.id === selectedRef.current)
+                  ?.draft.blocks ||
+                [],
+            ).find((b) => b.id === row.id)?.alt || ""
+          : row.altKey
+            ? valueOf(row.altKey)
+            : "",
+      onPhotoAlt: (row, alt) => {
+        if (row.collection === "block") {
+          const current = dataRef.current?.pages.find(
+            (p) => p.id === selectedRef.current,
+          );
+          if (current)
+            patchBlocks(
+              updateBlock(
+                pending.current[current.id]?.blocks ||
+                  current.draft.blocks ||
+                  [],
+                row.id,
+                { alt },
+              ),
+            );
+        } else {
+          const field = fieldMap.current.get(row.altKey || "");
+          if (field) mark(field, alt);
+        }
+      },
+      onEditVideo: (row) => {
+        setTab("blocks");
+        window.setTimeout(
+          () =>
+            document
+              .querySelector(`.site-page-editor [data-block-card="${row.id}"]`)
+              ?.scrollIntoView({ block: "center" }),
+          100,
+        );
       },
       onText: (target, value) => {
         if (target.key.startsWith("block:")) {
@@ -620,26 +711,44 @@ export default function SiteStudio({
     relevant.length > 0 &&
     relevant.every((p) => data?.publishedRevisions?.[p.id] === p.revision);
   const seo = { ...page?.draft.seo, ...pending.current[selected]?.seo };
+  const keywordsField = fields.find(
+    (field) => field.runtime === "seo.keywords",
+  );
   const publish = async () => {
-    await save();
+    if (publishingRef.current) return;
+    publishingRef.current = true;
+    const selectedPage = dataRef.current?.pages.find(
+      (p) => p.id === selectedRef.current,
+    );
     setPublishing(true);
-    setBusy(true);
     try {
+      await save();
+      setBusy(true);
       const current = dataRef.current;
-      if (!current) return;
+      if (!current || !selectedPage) return;
       const targets = current.pages
         .filter(
           (p) =>
-            p.id === selected ||
-            p.id === `global-${page?.locale}` ||
+            p.id === selectedPage.id ||
+            p.id === `global-${selectedPage.locale}` ||
             p.id === "global-program",
         )
         .map((p) => ({ id: p.id, revision: p.revision }));
       await api("admin/site/publish", { confirmed: true, documents: targets });
-      await load();
+      const latest = await load();
+      if (
+        targets.some(
+          (target) =>
+            latest.publishedRevisions?.[target.id] !== target.revision,
+        )
+      )
+        throw new Error(
+          "No se pudo confirmar la publicación. Tus cambios se conservan; vuelve a comprobar el estado.",
+        );
       notify("Página publicada. El sitio ya usa esta versión.");
     } finally {
       setPublishing(false);
+      publishingRef.current = false;
       setBusy(false);
     }
   };
@@ -662,7 +771,7 @@ export default function SiteStudio({
           </button>
           <button
             className="nd-button primary"
-            disabled={busy || !data}
+            disabled={publishing || !data || conflict}
             onClick={() => void execute(publish)}
           >
             <Upload size={15} />
@@ -670,6 +779,7 @@ export default function SiteStudio({
           </button>
         </div>
       </header>
+      <SeoAccess access={data?.seoAccess} change={changeSeoAccess} />
       <div className="site-sync-status" role="status">
         {syncError
           ? `No se pudo guardar: ${syncError} Tus cambios siguen aquí.`
@@ -801,7 +911,7 @@ export default function SiteStudio({
           Abriendo las páginas de Directus…
         </div>
       ) : (
-        <div className="site-studio-layout">
+        <div className="site-studio-layout" inert={publishing}>
           <aside className="site-pages">
             <div
               className="site-languages"
@@ -952,7 +1062,10 @@ export default function SiteStudio({
                   />
                 ) : (
                   <div className="site-seo-panel">
-                    <div className="site-seo-form">
+                    <fieldset
+                      className="site-seo-form"
+                      disabled={!data.seoAccess?.unlocked}
+                    >
                       <h2>SEO de esta página</h2>
                       <p>
                         El título y la descripción se publican en el HTML del
@@ -980,6 +1093,20 @@ export default function SiteStudio({
                           rows={4}
                         />
                       </label>
+                      {keywordsField && (
+                        <label className="nd-field">
+                          Palabras clave SEO
+                          <textarea
+                            aria-label="Palabras clave SEO"
+                            value={valueOf(keywordsField.id)}
+                            onChange={(e) =>
+                              mark(keywordsField, e.target.value)
+                            }
+                            rows={4}
+                            maxLength={12000}
+                          />
+                        </label>
+                      )}
                       <label className="site-noindex">
                         <input
                           type="checkbox"
@@ -995,7 +1122,7 @@ export default function SiteStudio({
                         <h3>{seo.title || page.title}</h3>
                         <p>{seo.description}</p>
                       </div>
-                    </div>
+                    </fieldset>
                     <aside>
                       <h2>Publicación</h2>
                       <p>

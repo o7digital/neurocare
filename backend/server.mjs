@@ -4,6 +4,8 @@ import { pipeline } from "node:stream/promises";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { betterAuth } from "better-auth";
+import { verifyPassword } from "better-auth/crypto";
+import { createSeoAccess } from "./site-seo.mjs";
 import { getMigrations } from "better-auth/db/migration";
 import { z } from "zod";
 import { openStore, hash } from "./store.mjs";
@@ -95,6 +97,12 @@ export async function createApplication(env = process.env, dependencies = {}) {
     logger: { level: "error" },
   });
   await (await getMigrations(auth.options)).runMigrations();
+  const seoAccess = createSeoAccess({
+    verify: async (user, password) => {
+      const account = db.prepare("SELECT password FROM account WHERE userId=? AND providerId='credential'").get(user.id);
+      return !!account?.password && await verifyPassword({ hash: account.password, password });
+    },
+  });
   const admin = async (request) => {
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session)
@@ -104,7 +112,7 @@ export async function createApplication(env = process.env, dependencies = {}) {
       .get(session.user.id);
     if (!member)
       throw new ServiceError(403, "Este acceso no pertenece a Neuro Diversa.");
-    return { ...session.user, role: member.role };
+    return { ...session.user, role: member.role, sessionId: session.session.id };
   };
   const visitor = (request) => {
     const token = request.headers
@@ -771,6 +779,7 @@ export async function createApplication(env = process.env, dependencies = {}) {
         cms,
         store,
         env,
+        seoAccess,
       });
       if (cmsResponse) return cmsResponse;
       const channelResponse = await channelRoute({
@@ -895,7 +904,7 @@ export async function createApplication(env = process.env, dependencies = {}) {
             minutes: z.number().int().min(15).max(240),
           })
           .parse(await body());
-        if (cms.configured) await cms.saveProgram(data);
+        if (cms.configured) await cms.saveProgram(data, { seoAuthorized: seoAccess.status(user).unlocked });
         else store.set("program", data);
         store.audit(user.id, "program.update", "group");
         return json({ ok: true });

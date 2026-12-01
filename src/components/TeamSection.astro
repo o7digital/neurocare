@@ -115,7 +115,7 @@ const en = Astro.url.pathname.startsWith("/en");
           <p>
             {en
               ? "UNAM-trained psychologist with specialized training in neuropsychology at the INNN. Psychological and neuropsychological assessment and psychotherapy for adolescents and adults, with an affirming, respectful approach to neurodiversity."
-              : "Psicóloga egresada de la UNAM, con formación especializada en neuropsicología en el INNN. Evaluación psicológica y neuropsicológica y psicoterapia para adolescentes y personas adultas, con una mirada afirmativa y respetuosa de la neurodiversidad."}
+              : "Psicóloga con formación especializada en neuropsicología. Evaluación psicológica, neuropsicológica y psicoterapia para adolescentes y personas adultas, con una mirada afirmativa, respetuosa y compasiva de la neurodiversidad."}
           </p>
           <details class="team-bio">
             <summary>
@@ -125,7 +125,7 @@ const en = Astro.url.pathname.startsWith("/en");
               <span aria-hidden="true">+</span>
             </summary>
             <div>
-              <p>{psychologistProfile.fullName}</p>
+              <p>{en ? psychologistProfile.fullName : `Psic. ${psychologistProfile.fullName}`}</p>
               <p>
                 <strong>{en ? "Psychology degree" : "Licenciatura en Psicología"}</strong>
                 <br />
@@ -144,7 +144,7 @@ const en = Astro.url.pathname.startsWith("/en");
               <p>
                 {en
                   ? "Areas of practice include attention, memory and executive functions; assessment of ADHD and autism-related profiles; anxiety, emotional regulation, self-esteem and interpersonal relationships."
-                  : "Sus áreas de práctica incluyen atención, memoria y funciones ejecutivas; exploración clínica de perfiles asociados con TDAH y autismo; ansiedad, regulación emocional, autoestima y relaciones interpersonales."}
+                  : "Sus áreas de práctica incluyen evaluaciones y acompañamiento de personas neurodivergentes, particularmente con TDAH y dentro del espectro autista. Su práctica integra el desarrollo de la flexibilidad psicológica, la regulación emocional, el autoconocimiento, la autocompasión y el fortalecimiento de funciones ejecutivas, favoreciendo una relación más amable con las propias experiencias y la construcción de una vida significativa, congruente con los valores y necesidades de cada persona."}
               </p>
               <p>
                 {en

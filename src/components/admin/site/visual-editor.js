@@ -86,8 +86,12 @@ export function mountVisualEditor(
     section,
     rows,
     photos,
+    videos = [],
     valueOf,
     photoOf,
+    photoAlt = () => undefined,
+    onPhotoAlt = () => {},
+    guidanceFor = () => "text",
     onText,
     onPhoto,
     onSave,
@@ -117,9 +121,12 @@ export function mountVisualEditor(
     row.rich
       ? editorValue(node, { blocks: row.block })
       : node.textContent.replace(/\n/g, " ");
-  const htmlOf = (row, value) => row.programBody
-    ? formatProgramContent(value)
-    : row.rich ? safeHtml(value) : esc(value);
+  const htmlOf = (row, value) =>
+    row.programBody
+      ? formatProgramContent(value)
+      : row.rich
+        ? safeHtml(value)
+        : esc(value);
   const anyEditable = () =>
     rows.some((row) => canEdit(row.target)) ||
     photos.some((row) => canEdit(row));
@@ -158,10 +165,10 @@ export function mountVisualEditor(
       .forEach((el) => el.removeAttribute("data-studio-selected"));
     // Outline a whole paragraph rather than every line of an inline wrapper.
     const parent = node?.parentElement;
-    (parent?.matches("p,h1,h2,h3") ? parent : node)?.setAttribute(
-      "data-studio-selected",
-      "",
-    );
+    const selectedNode = parent?.matches("p,h1,h2,h3") ? parent : node;
+    if (selectedNode)
+      selectedNode.dataset.studioKind = node?.dataset.studioKind || "media";
+    selectedNode?.setAttribute("data-studio-selected", "");
   }
   function change(row, value, origin) {
     if (!canEdit(row.target)) return;
@@ -218,7 +225,9 @@ export function mountVisualEditor(
     selected = { kind: "text", row };
     const nodes = targets.get(targetKey(row.target)) || [];
     highlight(nodes[0]);
-    inspector.innerHTML = `<span class="visual-kind">TEXTO DEL SITIO</span><h2>${esc(row.label)}</h2><div class="visual-text-input" data-visual-text contenteditable="${row.rich ? "true" : "plaintext-only"}" role="textbox" aria-multiline="true" aria-label="Texto seleccionado" spellcheck="true">${htmlOf(row, valueOf(row.target))}</div><p>Escribe en la página o aquí. Usa la barra superior para dar formato al texto seleccionado.</p>${nodes.length ? '<button type="button" class="button quiet" data-focus-visual>Ir al texto</button>' : "<p>Este texto pertenece a un control o contenido desplegable de la sección.</p>"}`;
+    const zone = guidanceFor(row.target);
+    inspector.dataset.zone = zone;
+    inspector.innerHTML = `<span class="visual-kind">${zone === "seo" ? "ROJO · SEO PROTEGIDO" : "VERDE · CONTENIDO EDITABLE"}</span><h2>${zone === "seo" ? "Editar título SEO" : row.rich ? "Editar texto" : "Editar enlace"}</h2><div class="visual-text-input" data-visual-text contenteditable="${row.rich ? "true" : "plaintext-only"}" role="textbox" aria-multiline="true" aria-label="Texto seleccionado" spellcheck="true">${htmlOf(row, valueOf(row.target))}</div><p>Escribe en la página o aquí. Usa la barra superior para dar formato al texto seleccionado.</p>${nodes.length ? '<button type="button" class="button quiet" data-focus-visual>Ir al texto</button>' : "<p>Este texto pertenece a un control o contenido desplegable de la sección.</p>"}`;
     const input = inspector.querySelector("[data-visual-text]");
     appliedValues.set(input, valueOf(row.target));
     if (
@@ -239,7 +248,7 @@ export function mountVisualEditor(
       const note = document.createElement("p");
       note.className = "visual-locked-note";
       note.textContent =
-        "Este texto está fijado en SEO, también cuando se comparte con otra sección. Desbloquea esa sección para modificarlo.";
+        "Este campo rojo está protegido. Pulsa Desbloquear SEO e introduce la contraseña de administración.";
       input.after(note);
     }
     listen(input, "input", () => change(row, readValue(row, input), input));
@@ -256,9 +265,22 @@ export function mountVisualEditor(
     activeEditor = null;
     formatStatus();
     highlight(node);
+    inspector.dataset.zone = "media";
     inspector.innerHTML = `<span class="visual-kind">FOTOGRAFÍA</span><h2>${esc(row.label)}</h2><img class="visual-photo" src="${esc(photoUrl(row))}" alt="${esc(row.label)}"><button type="button" class="button primary" data-upload-visual>Cambiar fotografía</button><p>JPG, PNG, WebP o AVIF · Hasta 25 MB · optimizada automáticamente.</p><p>Elige una foto y revisa el resultado en la página. Guarda para conservar el cambio.</p>`;
     inspector.querySelector("[data-upload-visual]").textContent =
       "Subir una fotografía";
+    if (row.altKey || row.collection === "block") {
+      inspector.insertAdjacentHTML(
+        "beforeend",
+        `<label class="visual-media-label">Descripción de la fotografía<input data-photo-alt maxlength="500" value="${esc(photoAlt(row) || "")}"></label>`,
+      );
+      listen(inspector.querySelector("[data-photo-alt]"), "input", (event) => {
+        onPhotoAlt(row, event.target.value);
+        for (const image of imageNodes.get(`${row.collection}:${row.id}`) || [])
+          image.alt = event.target.value;
+        status();
+      });
+    }
     if (row.collection === "videos") {
       inspector.querySelector(".visual-kind").textContent = "PORTADA DEL VÍDEO";
       const button = document.createElement("button");
@@ -278,11 +300,20 @@ export function mountVisualEditor(
       inspector.append(note);
     }
   }
+  function showVideo(row, node) {
+    selected = { kind: "video", row, node };
+    activeEditor = null;
+    inspector.dataset.zone = "media";
+    highlight(node);
+    inspector.innerHTML = `<span class="visual-kind">AZUL · VÍDEO</span><h2>${esc(row.label)}</h2><p>Cambia el enlace, importa un vídeo o edita su descripción.</p><button type="button" class="button primary" data-edit-visual-video>Editar vídeo</button>`;
+    formatStatus();
+  }
   function outline() {
+    delete inspector.dataset.zone;
     inspector.innerHTML = `<span class="visual-kind">${esc(section.title)}</span><h2>Contenido de la sección</h2><div class="visual-outline">${rows
       .map(
         (row, index) =>
-          `<button type="button" data-outline-text="${index}"><strong>${esc(row.label)}</strong><span>${esc(
+          `<button type="button" data-zone="${guidanceFor(row.target)}" data-outline-text="${index}"><strong>${esc(row.label)}</strong><span>${esc(
             String(valueOf(row.target))
               .replace(/<[^>]*>/g, "")
               .slice(0, 100),
@@ -290,7 +321,7 @@ export function mountVisualEditor(
       )
       .join(
         "",
-      )}${photos.map((row, index) => `<button type="button" data-outline-photo="${index}"><img src="${esc(photoUrl(row))}" alt=""><span>${esc(row.label)}</span></button>`).join("")}</div>`;
+      )}${photos.map((row, index) => `<button type="button" data-zone="media" data-outline-photo="${index}"><img src="${esc(photoUrl(row))}" alt=""><span>${esc(row.label)}</span></button>`).join("")}${videos.map((row, index) => `<button type="button" data-zone="media" data-outline-video="${index}"><strong>Vídeo</strong><span>${esc(row.label)}</span></button>`).join("")}</div>`;
   }
   function resize() {
     if (destroyed) return;
@@ -333,6 +364,7 @@ export function mountVisualEditor(
     for (const [key, nodes] of targets)
       for (const node of nodes) {
         const editable = canEdit(fields.get(key).target);
+        node.dataset.studioKind = guidanceFor(fields.get(key).target);
         node.contentEditable =
           next === "edit" && editable
             ? fields.get(key).rich
@@ -355,6 +387,12 @@ export function mountVisualEditor(
         ),
       );
     root.classList.toggle("is-preview", next === "preview");
+    for (const details of doc?.querySelectorAll("details") || []) {
+      if (!details.hasAttribute("data-studio-was-open"))
+        details.dataset.studioWasOpen = String(details.open);
+      details.open =
+        next === "edit" || details.dataset.studioWasOpen === "true";
+    }
     if (next === "preview") highlight(null);
     formatStatus();
   }
@@ -395,6 +433,8 @@ export function mountVisualEditor(
           ?.querySelectorAll("source")
           .forEach((source) => source.removeAttribute("srcset"));
         node.src = photoUrl(row);
+        const alternative = photoAlt(row);
+        if (typeof alternative === "string") node.alt = alternative;
       }
     }
   }
@@ -499,6 +539,7 @@ export function mountVisualEditor(
       if (!imageNodes.has(key)) imageNodes.set(key, []);
       imageNodes.get(key).push(node);
       node.dataset.studioPhoto = "";
+      node.dataset.studioKind = "media";
       node.tabIndex = 0;
       node.setAttribute("role", "button");
       node.setAttribute("aria-label", `Cambiar fotografía: ${row.label}`);
@@ -513,6 +554,35 @@ export function mountVisualEditor(
         if (mode === "edit" && ["Enter", " "].includes(event.key)) {
           event.preventDefault();
           showPhoto(row, node);
+        }
+      });
+    }
+    for (const node of doc.querySelectorAll("[data-studio-video]")) {
+      let target;
+      try {
+        target = JSON.parse(node.dataset.studioVideo);
+      } catch {
+        continue;
+      }
+      const row = videos.find(
+        (video) =>
+          video.collection === target.collection && video.id === target.id,
+      );
+      if (!row) continue;
+      node.dataset.studioKind = "media";
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-label", `Editar vídeo: ${row.label}`);
+      listen(node, "click", (event) => {
+        if (mode === "edit") {
+          event.preventDefault();
+          showVideo(row, node);
+        }
+      });
+      listen(node, "keydown", (event) => {
+        if (mode === "edit" && ["Enter", " "].includes(event.key)) {
+          event.preventDefault();
+          showVideo(row, node);
         }
       });
     }
@@ -649,6 +719,8 @@ export function mountVisualEditor(
       else if (selected?.kind === "text") showText(selected.row);
       else if (selected?.kind === "image")
         showPhoto(selected.row, selected.node);
+      else if (selected?.kind === "video")
+        showVideo(selected.row, selected.node);
     }
     if (button.dataset.outlineText !== undefined) {
       const row = rows[Number(button.dataset.outlineText)];
@@ -663,11 +735,17 @@ export function mountVisualEditor(
       node?.scrollIntoView({ block: "center" });
       showPhoto(row, node);
     }
+    if (button.dataset.outlineVideo !== undefined) {
+      const row = videos[Number(button.dataset.outlineVideo)];
+      const node = doc?.querySelector(`[data-site-block="${row.id}"]`);
+      node?.scrollIntoView({ block: "center" });
+      showVideo(row, node);
+    }
     if (button.hasAttribute("data-upload-visual"))
       root.querySelector(".visual-upload").click();
     if (
       button.hasAttribute("data-edit-visual-video") &&
-      selected?.kind === "image" &&
+      (selected?.kind === "image" || selected?.kind === "video") &&
       canEdit(selected.row)
     )
       onEditVideo(selected.row);
@@ -723,9 +801,14 @@ export function mountVisualEditor(
   status();
   return {
     refresh() {
+      setMode(mode);
       for (const row of rows)
         for (const node of targets.get(targetKey(row.target)) || [])
-          if ((row.programBody ? appliedValues.get(node) : readValue(row, node)) !== valueOf(row.target)) {
+          if (
+            (row.programBody
+              ? appliedValues.get(node)
+              : readValue(row, node)) !== valueOf(row.target)
+          ) {
             renderText(row, node, valueOf(row.target));
             if (activeEditor?.node === node) activeEditor.range = null;
           }
@@ -733,11 +816,19 @@ export function mountVisualEditor(
       if (
         input &&
         selected?.kind === "text" &&
-        (selected.row.programBody ? appliedValues.get(input) : readValue(selected.row, input)) !== valueOf(selected.row.target)
+        (selected.row.programBody
+          ? appliedValues.get(input)
+          : readValue(selected.row, input)) !== valueOf(selected.row.target)
       ) {
         renderText(selected.row, input, valueOf(selected.row.target));
         if (activeEditor?.node === input) activeEditor.range = null;
       }
+      if (
+        input &&
+        selected?.kind === "text" &&
+        input.isContentEditable !== canEdit(selected.row.target)
+      )
+        showText(selected.row);
       applyPhotos();
       status();
     },

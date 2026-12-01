@@ -14,10 +14,37 @@ export async function siteRoute({
   cms,
   store,
   env,
+  seoAccess,
 }) {
   if (!path.startsWith("/api/admin/site/")) return;
   const json = (data) =>
     Response.json(data, { headers: { "Cache-Control": "no-store" } });
+  const access = () =>
+    seoAccess?.status(user) || {
+      eligible: false,
+      unlocked: false,
+      until: null,
+    };
+  if (path === "/api/admin/site/seo-access" && request.method === "GET")
+    return json(access());
+  if (
+    path === "/api/admin/site/seo-access/unlock" &&
+    request.method === "POST"
+  ) {
+    const input = z
+      .object({ password: z.string().min(1).max(128) })
+      .parse(await body());
+    if (!seoAccess || user.role !== "owner")
+      throw new ServiceError(403, "Acceso reservado a administración.");
+    if (!store.limit(`seo-unlock:${user.id}`, 5, 300))
+      throw new ServiceError(
+        429,
+        "Espera cinco minutos antes de volver a intentar.",
+      );
+    return json(await seoAccess.unlock(user, input.password));
+  }
+  if (path === "/api/admin/site/seo-access/lock" && request.method === "POST")
+    return json(seoAccess?.lock(user) || access());
   if (!cms.configured)
     throw new ServiceError(
       503,
@@ -47,6 +74,7 @@ export async function siteRoute({
       ),
       directusUrl: env.DIRECTUS_PUBLIC_URL || "",
       user: { role: user.role },
+      seoAccess: access(),
     });
   }
   if (path === "/api/admin/site/save" && request.method === "POST") {
@@ -73,7 +101,9 @@ export async function siteRoute({
           .max(10),
       })
       .parse(await body());
-    return json(await cms.save(input, user));
+    return json(
+      await cms.save(input, user, { seoAuthorized: access().unlocked }),
+    );
   }
   if (path === "/api/admin/site/publish" && request.method === "POST") {
     const data = z
@@ -90,7 +120,11 @@ export async function siteRoute({
           .max(10),
       })
       .parse(await body());
-    return json(await cms.publish(user, data.documents));
+    return json(
+      await cms.publish(user, data.documents, {
+        seoAuthorized: access().unlocked,
+      }),
+    );
   }
   if (path === "/api/admin/site/upload" && request.method === "POST") {
     const input = z

@@ -285,6 +285,7 @@ export default function PageBlocks({
             className="page-block-card"
             key={block.id}
             data-block-card={block.id}
+            data-zone={block.type === "image" || block.type === "video" ? "media" : "text"}
           >
             <div className="page-block-heading">
               <strong>

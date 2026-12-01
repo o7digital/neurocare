@@ -23,6 +23,7 @@
       "summary": "El Editor visual del sitio muestra las páginas con su diseño real. El contenido se guarda en Directus.",
       "steps": [
         "Selecciona Español o English y después la página que quieras modificar. Usa Buscar página si no la encuentras en la lista.",
+        "Las zonas verdes son textos y enlaces editables; las azules son fotografías y vídeos. Las zonas rojas protegen títulos y ajustes SEO: la cuenta de administración debe pulsar Desbloquear SEO y confirmar su contraseña. El permiso dura 15 minutos en esa sesión.",
         "Deja Toda la página seleccionada o elige una sección para centrarte en su contenido.",
         "Haz clic en un texto y escribe sobre el diseño. El panel Editar permite ajustar el texto seleccionado; Contenido muestra la lista de textos, enlaces y fotografías de la sección.",
         "Para cambiar un enlace, busca la entrada Enlace en Contenido y modifica su dirección. Las direcciones de las páginas del propio sitio comienzan por /.",

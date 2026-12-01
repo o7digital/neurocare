@@ -293,6 +293,21 @@
   background: #fff;
   min-height: 680px;
 }
+.site-zone-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 12px; }
+.site-zone-legend span { padding: 8px 12px; border-radius: 7px; border: 1px solid currentColor; font-size: 14px; font-weight: 650; }
+.site-zone-legend [data-zone="seo"] { color: #a1263b; background: #fff1f2; }
+.site-zone-legend [data-zone="text"] { color: #1e653f; background: #f1fbf5; }
+.site-zone-legend [data-zone="media"] { color: #2457bb; background: #f0f6ff; }
+.site-seo-access { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 18px; margin-bottom: 18px; border: 1px solid #e8a8b3; border-left: 4px solid #c13345; border-radius: 8px; background: #fff7f8; color: #842839; }
+.site-seo-access > div { flex: 1 1 360px; }
+.site-seo-access strong { font-size: 15px; }
+.site-seo-access p { font-size: 14px; margin: 8px 0 0; line-height: 1.6; }
+.site-seo-access small { flex-basis: 100%; font-size: 14px; }
+.site-seo-access.is-unlocked { background: #f1fbf5; border-color: #85bb9c; color: #1e653f; }
+fieldset.site-seo-form { min-width: 0; border: 2px solid #c13345; border-radius: 10px; padding: 24px; background: #fff7f8; }
+fieldset.site-seo-form:disabled input, fieldset.site-seo-form:disabled textarea { color: #842839; -webkit-text-fill-color: #842839; opacity: 1; cursor: not-allowed; }
+.page-block-card[data-zone="text"] { border-left: 4px solid #218551; }
+.page-block-card[data-zone="media"] { border-left: 4px solid #2563eb; }
 .site-seo-panel h2 {
   font-size: 16px;
   margin: 0 0 15px;

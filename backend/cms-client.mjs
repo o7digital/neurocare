@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { ServiceError, publicUrl } from "./providers.mjs";
 import sharp from "sharp";
 import { siteBlocksSchema } from "./site-block-schema.mjs";
+import { changesSeo } from "./site-zones.mjs";
 export function createCms(env, store, fetcher = fetch) {
   const base = (env.DIRECTUS_URL || "").replace(/\/$/, ""),
     token = env.DIRECTUS_TOKEN,
@@ -103,13 +104,18 @@ export function createCms(env, store, fetcher = fetch) {
     async page(id) {
       return call(`/items/site_pages/${encodeURIComponent(id)}`);
     },
-    async save(input, user) {
+    async save(input, user, { seoAuthorized = true } = {}) {
       return lock(async () => {
         const all = await pages(),
           updates = [];
         for (const edit of input.documents) {
           const current = all.find((p) => p.id === edit.id);
           if (!current) throw new ServiceError(404, "Página no encontrada.");
+          if (!seoAuthorized && changesSeo(current, edit))
+            throw new ServiceError(
+              423,
+              "Los campos rojos están protegidos. Introduce la contraseña de administración para guardar cambios SEO.",
+            );
           const catalog = new Map(
             (current.catalog || []).map((f) => [f.id, f]),
           );
@@ -170,7 +176,7 @@ export function createCms(env, store, fetcher = fetch) {
         return { ok: true };
       });
     },
-    async publish(user, targets) {
+    async publish(user, targets, { seoAuthorized = true } = {}) {
       return lock(async () => {
         const all = await pages(),
           previous = await published(),
@@ -178,6 +184,18 @@ export function createCms(env, store, fetcher = fetch) {
         for (const target of targets) {
           const page = all.find((p) => p.id === target.id);
           if (!page) throw new ServiceError(404, "Página no encontrada.");
+          if (
+            !seoAuthorized &&
+            changesSeo(
+              page,
+              page.draft || {},
+              previous.documents[page.id] || {},
+            )
+          )
+            throw new ServiceError(
+              423,
+              "Desbloquea el SEO con la contraseña de administración antes de publicar sus cambios.",
+            );
           if (page.revision !== target.revision)
             throw new ServiceError(
               409,
@@ -369,26 +387,32 @@ export function createCms(env, store, fetcher = fetch) {
     async program() {
       return (await call("/items/site_settings/neurodiversa")).program || null;
     },
-    async saveProgram(data) {
-      await call("/items/site_settings/neurodiversa", "PATCH", {
-        program: data,
-      });
-      const all = await pages(),
-        doc = all.find((p) => p.id === "global-program");
-      if (doc) {
-        const values = { ...doc.draft?.values };
-        for (const field of doc.catalog || [])
+    async saveProgram(data, { seoAuthorized = true } = {}) {
+      return lock(async () => {
+        const all = await pages(),
+          doc = all.find((p) => p.id === "global-program");
+        const values = { ...doc?.draft?.values };
+        for (const field of doc?.catalog || [])
           if (field.runtime) {
             const key = field.runtime.split(".")[1];
             if (data[key] !== undefined) values[field.id] = String(data[key]);
           }
-        await call(`/items/site_pages/${doc.id}`, "PATCH", {
-          draft: { ...doc.draft, values },
-          revision: doc.revision + 1,
+        if (doc && !seoAuthorized && changesSeo(doc, { values }))
+          throw new ServiceError(
+            423,
+            "El título del programa está protegido. Desbloquea el SEO en el Editor visual.",
+          );
+        await call("/items/site_settings/neurodiversa", "PATCH", {
+          program: data,
         });
-      }
-      publicationCache = null;
-      cacheAt = 0;
+        if (doc)
+          await call(`/items/site_pages/${doc.id}`, "PATCH", {
+            draft: { ...doc.draft, values },
+            revision: doc.revision + 1,
+          });
+        publicationCache = null;
+        cacheAt = 0;
+      });
     },
   };
 }
