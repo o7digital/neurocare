@@ -1357,3 +1357,98 @@ test("returning to AI preserves the actual operator exchange without exposing in
   assert.match(JSON.parse(calls.at(-1).body).message, /viernes/);
   assert.equal(JSON.parse(calls.at(-1).body).conversation_id, undefined);
 });
+
+test("mind maps are private, shared, durable and reject stale saves and dangling connections", async (t) => {
+  const h = await harness();
+  t.after(() => h.app.close());
+  assert.equal((await h.request("/api/admin/mindmaps")).status, 401);
+  const owner = await h.actor(),
+    editor = await h.actor("editor");
+  const root = randomUUID(),
+    child = randomUUID();
+  const map = {
+    id: randomUUID(),
+    revision: 0,
+    title: "Temas",
+    root,
+    nodes: [
+      { id: root, title: "Centro", notes: "", color: "blue", x: 900, y: 700 },
+      {
+        id: child,
+        title: "PEERS",
+        notes: "Enfoque editorial",
+        color: "green",
+        x: 1300,
+        y: 700,
+      },
+    ],
+    edges: [{ id: randomUUID(), from: root, to: child, label: "relación" }],
+    strokes: [
+      {
+        id: randomUUID(),
+        points: [
+          { x: 1, y: 2 },
+          { x: 3, y: 4 },
+        ],
+      },
+    ],
+  };
+  const saved = await h.request("/api/admin/mindmaps", {
+    cookie: owner.cookie,
+    method: "POST",
+    body: map,
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.revision, 1);
+  const shared = await h.request("/api/admin/mindmaps", {
+    cookie: editor.cookie,
+  });
+  assert.deepEqual(shared.data.maps[0], saved.data);
+  const rejected = await h.request("/api/admin/mindmaps", {
+    cookie: editor.cookie,
+    method: "POST",
+    body: map,
+  });
+  assert.equal(rejected.status, 409);
+  assert.equal(
+    (
+      await h.request("/api/admin/mindmaps", {
+        cookie: owner.cookie,
+        method: "POST",
+        body: {
+          ...saved.data,
+          edges: [
+            { id: randomUUID(), from: root, to: randomUUID(), label: "" },
+          ],
+        },
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await h.request("/api/admin/mindmaps", {
+        cookie: owner.cookie,
+        method: "POST",
+        origin: "https://outside.test",
+        body: saved.data,
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await h.request("/api/admin/mindmaps", {
+        cookie: editor.cookie,
+        method: "DELETE",
+        body: { id: map.id, revision: 1 },
+      })
+    ).status,
+    200,
+  );
+  assert.deepEqual(
+    (await h.request("/api/admin/mindmaps", { cookie: owner.cookie })).data
+      .maps,
+    [],
+  );
+});

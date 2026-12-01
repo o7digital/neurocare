@@ -1,3 +1,4 @@
+import { mindmapRoute } from './mindmaps.mjs';
 import http from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -770,6 +771,8 @@ export async function createApplication(env = process.env, dependencies = {}) {
             .all(),
         });
       }
+      const mapResponse = await mindmapRoute({path,request,body,user,store});
+      if (mapResponse) return mapResponse;
       const cmsResponse = await siteRoute({
         path,
         url,

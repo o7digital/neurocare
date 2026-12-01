@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  Network,
   Inbox as InboxIcon,
   House,
   CircleHelp,
@@ -29,6 +30,7 @@ import UserGuide from "./UserGuide";
 
 import NewsletterStudio from "./NewsletterStudio";
 import SocialStudio from "./SocialStudio";
+import MindMap from "./MindMap";
 import { Catalog, Connections, WebsiteContent, Contacts } from "./Management";
 const navigation = [
   {
@@ -51,6 +53,7 @@ const navigation = [
     icon: Mail,
     group: "COMUNICACIÓN",
   },
+  { id: "mindmap", label: "Mapa mental · Temas", icon: Network },
   { id: "social", label: "Buffer Studio", icon: Layers },
   { id: "catalog", label: "Actividades y recursos", icon: CalendarDays },
   { id: "contacts", label: "Suscriptores", icon: Users },
@@ -79,6 +82,10 @@ export default function AdminConsole() {
           ? "channel"
           : "overview",
     ),
+    [editorialTarget, setEditorialTarget] = useState<{
+      kind: "article" | "social";
+      id: string;
+    } | null>(null),
     [notice, setNotice] = useState(""),
     [mobile, setMobile] = useState(false),
     [loginError, setLoginError] = useState(""),
@@ -439,6 +446,12 @@ export default function AdminConsole() {
                     icon: Mail,
                   },
                   {
+                    id: "mindmap",
+                    title: "Mapa mental · Temas",
+                    text: "Conecta ideas y prepara contenidos para el sitio y las redes.",
+                    icon: Network,
+                  },
+                  {
                     id: "social",
                     title: "Buffer Studio",
                     text: "Publicaciones, imágenes, canales y programación.",
@@ -498,15 +511,39 @@ export default function AdminConsole() {
           {panel === "mailing" && (
             <NewsletterStudio {...props} onSocial={() => navigate("social")} />
           )}{" "}
+          {panel === "mindmap" && (
+            <MindMap
+              refresh={refresh}
+              notify={notify}
+              onOpen={(kind, id) => {
+                setEditorialTarget({ kind, id });
+                navigate(kind === "article" ? "articles" : "social");
+              }}
+            />
+          )}
           {panel === "social" && (
             <SocialStudio
               {...props}
+              initialId={
+                editorialTarget?.kind === "social"
+                  ? editorialTarget.id
+                  : undefined
+              }
               onConnections={() => navigate("connections")}
             />
           )}{" "}
           {panel === "catalog" && <Catalog {...props} />}{" "}
           {panel === "contacts" && <Contacts {...props} />}{" "}
-          {panel === "articles" && <WebsiteContent {...props} />}{" "}
+          {panel === "articles" && (
+            <WebsiteContent
+              {...props}
+              initialId={
+                editorialTarget?.kind === "article"
+                  ? editorialTarget.id
+                  : undefined
+              }
+            />
+          )}{" "}
           {panel === "program" && <WebsiteContent {...props} program />}{" "}
           {panel === "connections" && <Connections {...props} />}
         </div>

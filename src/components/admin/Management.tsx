@@ -609,8 +609,9 @@ export function WebsiteContent({
   refresh,
   notify,
   program = false,
-}: Props & { program?: boolean }) {
-  const [post, setPost] = useState<Record<string, unknown>>({
+  initialId,
+}: Props & { program?: boolean; initialId?: string }) {
+  const [post, setPost] = useState<Record<string, unknown>>(() => workspace.posts.find(p => p.id === initialId) || ({
       title: "",
       author: "Psic. Cindy Alvarado Mondragón",
       category: "Neurodiversidad",
@@ -619,7 +620,7 @@ export function WebsiteContent({
       imageAlt: "",
       language: "es",
       status: "draft",
-    }),
+    })),
     [busy, setBusy] = useState(false);
   const save = async (data: unknown, path: string, method = "POST") => {
     setBusy(true);

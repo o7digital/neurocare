@@ -37,6 +37,20 @@ El Editor visual del sitio muestra las páginas con su diseño real. El contenid
 
 [Abrir el editor visual](https://neurodiversa.mx/admin/#site)
 
+## Preparar temas con el mapa mental
+
+Un tema central, ideas conectadas y dibujos para organizar contenidos del sitio y las redes.
+
+1. Abre Mapa mental · Temas. Empieza con la plantilla de Cindy, Ariadna y PEERS o crea un nuevo mapa.
+2. Selecciona una idea para cambiar el tema, las notas y el color. Añadir subtema crea una idea conectada; arrástrala para colocarla.
+3. Conectar permite unir dos ideas existentes. Selecciona una línea para escribir la relación o eliminarla. Dibujar permite trazar a mano; Deshacer trazo retira el último dibujo.
+4. Pulsa Guardar mapa para compartirlo con el equipo. Si otra persona lo modifica, conserva tus cambios con Guardar copia o recarga la versión compartida.
+5. Desde una idea, elige la autora y crea un borrador del blog o de redes. Se abre el editor correspondiente con el tema, las notas y las ideas relacionadas. Revisa el contenido y publícalo desde ese editor.
+
+> Los mapas son privados. Crear un borrador no publica ni envía nada a las redes. Eliminar una idea o un mapa conserva los borradores ya creados.
+
+[Abrir el mapa mental](https://neurodiversa.mx/admin/#mindmap)
+
 ## Título y descripción para buscadores
 
 Cada página dispone de sus propios ajustes SEO.

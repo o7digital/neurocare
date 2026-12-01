@@ -36,6 +36,21 @@
       "action": "Abrir el editor visual"
     },
     {
+      "id": "mapa-mental",
+      "title": "Preparar temas con el mapa mental",
+      "summary": "Un tema central, ideas conectadas y dibujos para organizar contenidos del sitio y las redes.",
+      "steps": [
+        "Abre Mapa mental · Temas. Empieza con la plantilla de Cindy, Ariadna y PEERS o crea un nuevo mapa.",
+        "Selecciona una idea para cambiar el tema, las notas y el color. Añadir subtema crea una idea conectada; arrástrala para colocarla.",
+        "Conectar permite unir dos ideas existentes. Selecciona una línea para escribir la relación o eliminarla. Dibujar permite trazar a mano; Deshacer trazo retira el último dibujo.",
+        "Pulsa Guardar mapa para compartirlo con el equipo. Si otra persona lo modifica, conserva tus cambios con Guardar copia o recarga la versión compartida.",
+        "Desde una idea, elige la autora y crea un borrador del blog o de redes. Se abre el editor correspondiente con el tema, las notas y las ideas relacionadas. Revisa el contenido y publícalo desde ese editor."
+      ],
+      "note": "Los mapas son privados. Crear un borrador no publica ni envía nada a las redes. Eliminar una idea o un mapa conserva los borradores ya creados.",
+      "panel": "mindmap",
+      "action": "Abrir el mapa mental"
+    },
+    {
       "id": "seo",
       "title": "Título y descripción para buscadores",
       "summary": "Cada página dispone de sus propios ajustes SEO.",

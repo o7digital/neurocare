@@ -60,7 +60,9 @@ export default function SocialStudio({
   refresh,
   notify,
   onConnections,
+  initialId,
 }: {
+  initialId?: string;
   workspace: Workspace;
   refresh: () => Promise<Workspace>;
   notify: (message: string) => void;
@@ -68,7 +70,9 @@ export default function SocialStudio({
 }) {
   const posts = workspace.campaigns.filter((c) => c.kind === "social"),
     [post, setPost] = useState<NewsletterCampaign>(() =>
-      posts[0] ? normalizeCampaign(posts[0]) : createPost(),
+      posts.find((p) => p.id === initialId) || posts[0]
+        ? normalizeCampaign(posts.find((p) => p.id === initialId) || posts[0])
+        : createPost(),
     ),
     [channels, setChannels] = useState<Channel[]>([]),
     [month, setMonth] = useState("all"),
