@@ -90,7 +90,7 @@ const footerKeywordLinks = [
 ];
 ---
 
-<footer class="bg-burgundy py-16 pb-7 text-cream">
+<footer class="bg-burgundy py-16 pb-44 text-cream md:pb-7">
   <div class="container-premium">
     <div class="grid gap-8 border-b border-cream/12 pb-9 md:grid-cols-[1.1fr_0.8fr_0.8fr]">
       <div>
@@ -139,7 +139,7 @@ const footerKeywordLinks = [
       {footerKeywordLinks.map(({ text, href }) => (
         <>
           <span class="px-2 text-cream/18">·</span>
-          <a class="footer-keyword-link underline decoration-cream/25 underline-offset-4 hover:text-cream/75 focus-visible:text-cream/90" href={href}>{text}</a>
+          <a class="footer-keyword-link text-cream/62 underline decoration-cream/25 underline-offset-4 hover:text-cream/75 focus-visible:text-cream/90" href={href}>{text}</a>
         </>
       ))}
     </div>
