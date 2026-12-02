@@ -771,7 +771,7 @@ export async function createApplication(env = process.env, dependencies = {}) {
             .all(),
         });
       }
-      const mapResponse = await mindmapRoute({path,request,body,user,store});
+      const mapResponse = await mindmapRoute({path,request,body,user,store,paymentReference:env.MINDMAP_PAYMENT_REFERENCE});
       if (mapResponse) return mapResponse;
       const cmsResponse = await siteRoute({
         path,

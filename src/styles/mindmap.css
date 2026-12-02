@@ -208,3 +208,5 @@
     padding: 14px;
   }
 }
+
+.mindmap-access{max-width:760px;padding:clamp(20px,4vw,40px);border:1px solid #c6d0dc;border-radius:16px;background:#f3f6fa;color:#20334e;font:16px/1.6 Arial,sans-serif}.mindmap-access h1{font-size:2rem;margin:16px 0}.mindmap-paid-badge{display:inline-block;border-radius:30px;padding:4px 12px;background:#e1e8f4;font-weight:600}.mindmap-access-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.mindmap-access-actions a,.mindmap-access button{font:inherit;border:1px solid #25445f;border-radius:8px;padding:10px 16px;cursor:pointer;background:white;color:#20334e}.mindmap-access-actions a{background:#25445f;color:white;text-decoration:none}.mindmap-access a:focus-visible,.mindmap-access button:focus-visible{outline:3px solid #527fab;outline-offset:3px}

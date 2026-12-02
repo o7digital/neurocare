@@ -1359,7 +1359,7 @@ test("returning to AI preserves the actual operator exchange without exposing in
 });
 
 test("mind maps are private, shared, durable and reject stale saves and dangling connections", async (t) => {
-  const h = await harness();
+  const h = await harness({ MINDMAP_PAYMENT_REFERENCE: "isolated-qa-payment" });
   t.after(() => h.app.close());
   assert.equal((await h.request("/api/admin/mindmaps")).status, 401);
   const owner = await h.actor(),
@@ -1451,4 +1451,20 @@ test("mind maps are private, shared, durable and reject stale saves and dangling
       .maps,
     [],
   );
+});
+
+test('mind maps stay locked without a confirmed payment and retain saved documents', async t => {
+  const h = await harness();t.after(() => h.app.close());
+  const owner = await h.actor();
+  h.app.store.set('editorial.mindmaps', [{id:'existing-map', title:'Saved ideas'}]);
+  assert.equal((await h.request('/api/admin/mindmaps/access')).status,401);
+  const offer = await h.request('/api/admin/mindmaps/access',{cookie:owner.cookie});
+  assert.equal(offer.data.enabled,false);
+  assert.equal(offer.data.status,'LOCKED');
+  for (const method of ['GET','POST','DELETE']) {
+    const result = await h.request('/api/admin/mindmaps',{cookie:owner.cookie,method,...(method==='GET'?{}:{body:{}})});
+    assert.equal(result.status,403);
+  }
+  assert.deepEqual(h.app.store.get('editorial.mindmaps',[]),[{id:'existing-map',title:'Saved ideas'}]);
+  assert.equal((await h.request('/api/admin/mindmaps/access',{cookie:owner.cookie,method:'POST',body:{enabled:true}})).status,405);
 });

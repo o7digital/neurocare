@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import AccessGate from "./MindMapAccess";
 import { newCampaign } from "./templates";
 import type { Workspace } from "./types";
 type Point = { x: number; y: number };
@@ -60,7 +61,16 @@ function starter(): MapDoc {
     strokes: [],
   };
 }
-export default function MindMap({
+type MindMapProps = {
+  refresh: () => Promise<Workspace>;
+  notify: (s: string) => void;
+  onOpen: (kind: "article" | "social", id: string) => void;
+};
+const accessTransport = <T,>() => api<T>("admin/mindmaps/access");
+export default function MindMap(props: MindMapProps) {
+  return <AccessGate transport={accessTransport} brand="Neuro Diversa"><MindMapEditor {...props}/></AccessGate>;
+}
+function MindMapEditor({
   refresh,
   notify,
   onOpen,

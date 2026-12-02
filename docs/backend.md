@@ -130,3 +130,17 @@ provider writes remain untested until the owner connects those accounts.
 `tests/channel-browser.mjs` runs the exact reference layout in Firefox against the isolated fixture. It exercises a real fixture visitor and a separate authenticated operator context: group lead and chat, consenting page history, tags, takeover, private notes, AI draft without automatic sending, a private text attachment delivered back to that visitor, resolution, reopening, reload persistence and mobile drawers. The backend tests additionally cover competing operators, stale versions, read isolation, provider handoff context and binary delivery through the Vercel bridge. No production patients or external channel credentials are used.
 
 The new channel tables are additive. Take a SQLite online backup before deploying. Do not delete or reset existing visitors, messages, leads, users or authentication state.
+
+## Paid mind map option
+
+The mind map menu remains visible, but Neuro Diversa is locked by default. EON,
+O7 Digital and Suites Mine are the only included installations for this release.
+`GET /api/admin/mindmaps/access` returns the authenticated offer. Every read,
+write and deletion of a map is also checked by the backend. Existing maps remain
+stored when access is locked. No price or automatic charge is configured.
+
+After receiving an agreed payment, the service operator can set the private
+backend environment `MINDMAP_PAYMENT_REFERENCE` to the invoice/receipt reference
+(at least three characters) and recreate only the backend container. Remove the
+reference to revoke access. This variable is never returned to the browser.
+Only the isolated QA fixture supplies a sample payment reference.
