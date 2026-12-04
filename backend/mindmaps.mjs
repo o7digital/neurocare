@@ -46,17 +46,15 @@ export const mapSchema = z
         message: "Revisa las ideas y sus conexiones.",
       });
   });
-export async function mindmapRoute({ path, request, body, user, store, paymentReference = "" }) {
+export async function mindmapRoute({ path, request, body, user, store }) {
   if (!["/api/admin/mindmaps", "/api/admin/mindmaps/access"].includes(path)) return;
-  const enabled = typeof paymentReference === "string" && paymentReference.trim().length >= 3;
-  if (path.endsWith("/access")) {
-    if (request.method !== "GET") throw new ServiceError(405, "Método no permitido.");
-    return Response.json({ enabled, status: enabled ? "PAID" : "LOCKED", canManage: false, contactEmail: "osteineur@o7digital.com" }, { headers: { "Cache-Control": "no-store" } });
-  }
-  if (!enabled) throw new ServiceError(403, "El mapa mental es una opción de pago. Solicita su activación a O7 Digital.");
-  const maps = () => store.get("editorial.mindmaps", []);
   const json = (value) =>
     Response.json(value, { headers: { "Cache-Control": "no-store" } });
+  if (path.endsWith("/access")) {
+    if (request.method !== "GET") throw new ServiceError(405, "Método no permitido.");
+    return json({ enabled: true, status: "INCLUDED", canManage: false });
+  }
+  const maps = () => store.get("editorial.mindmaps", []);
   if (request.method === "GET") return json({ maps: maps() });
   if (request.method === "POST") {
     const input = mapSchema.parse(await body());

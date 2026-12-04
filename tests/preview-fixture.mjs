@@ -11,7 +11,6 @@ const app = await createApplication(
     AUTH_SECRET: "local-qa-auth-".repeat(3),
     VAULT_KEY: "local-qa-vault-".repeat(3),
     DB_PATH: ":memory:",
-    MINDMAP_PAYMENT_REFERENCE: "isolated-qa-payment",
     SITE_UPLOAD_DIR: "/tmp/neurodiversa-qa-video-uploads",
     SITE_BUNDLE_DIR: new URL("../dist/_studio/pages", import.meta.url).pathname,
     SITE_STATIC_DIR: new URL("../dist", import.meta.url).pathname,

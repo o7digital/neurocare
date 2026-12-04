@@ -131,16 +131,13 @@ provider writes remain untested until the owner connects those accounts.
 
 The new channel tables are additive. Take a SQLite online backup before deploying. Do not delete or reset existing visitors, messages, leads, users or authentication state.
 
-## Paid mind map option
+## Included mind maps
 
-The mind map menu remains visible, but Neuro Diversa is locked by default. EON,
-O7 Digital and Suites Mine are the only included installations for this release.
-`GET /api/admin/mindmaps/access` returns the authenticated offer. Every read,
-write and deletion of a map is also checked by the backend. Existing maps remain
-stored when access is locked. No price or automatic charge is configured.
+The mind map opens directly from **Mapa mental · Temas** in the Neuro Diversa
+workspace. Owners and editors can create, edit, save and delete shared maps,
+draw connections, and turn topics into blog and social drafts. Access is
+included; no payment reference or separate activation is required.
 
-After receiving an agreed payment, the service operator can set the private
-backend environment `MINDMAP_PAYMENT_REFERENCE` to the invoice/receipt reference
-(at least three characters) and recreate only the backend container. Remove the
-reference to revoke access. This variable is never returned to the browser.
-Only the isolated QA fixture supplies a sample payment reference.
+All map routes still require an authenticated workspace member. Existing maps,
+revision checks and audit records are preserved. For previously loaded clients,
+`GET /api/admin/mindmaps/access` returns `enabled: true` and `status: INCLUDED`.

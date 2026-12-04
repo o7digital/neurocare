@@ -1359,7 +1359,7 @@ test("returning to AI preserves the actual operator exchange without exposing in
 });
 
 test("mind maps are private, shared, durable and reject stale saves and dangling connections", async (t) => {
-  const h = await harness({ MINDMAP_PAYMENT_REFERENCE: "isolated-qa-payment" });
+  const h = await harness();
   t.after(() => h.app.close());
   assert.equal((await h.request("/api/admin/mindmaps")).status, 401);
   const owner = await h.actor(),
@@ -1453,18 +1453,30 @@ test("mind maps are private, shared, durable and reject stale saves and dangling
   );
 });
 
-test('mind maps stay locked without a confirmed payment and retain saved documents', async t => {
-  const h = await harness();t.after(() => h.app.close());
-  const owner = await h.actor();
-  h.app.store.set('editorial.mindmaps', [{id:'existing-map', title:'Saved ideas'}]);
-  assert.equal((await h.request('/api/admin/mindmaps/access')).status,401);
-  const offer = await h.request('/api/admin/mindmaps/access',{cookie:owner.cookie});
-  assert.equal(offer.data.enabled,false);
-  assert.equal(offer.data.status,'LOCKED');
-  for (const method of ['GET','POST','DELETE']) {
-    const result = await h.request('/api/admin/mindmaps',{cookie:owner.cookie,method,...(method==='GET'?{}:{body:{}})});
-    assert.equal(result.status,403);
+test("mind maps are included for workspace members and retain saved documents", async (t) => {
+  const h = await harness();
+  t.after(() => h.app.close());
+  const owner = await h.actor(),
+    editor = await h.actor("editor");
+  const savedMaps = [{ id: "existing-map", title: "Saved ideas" }];
+  h.app.store.set("editorial.mindmaps", savedMaps);
+  assert.equal((await h.request("/api/admin/mindmaps/access")).status, 401);
+  for (const { cookie } of [owner, editor]) {
+    const access = await h.request("/api/admin/mindmaps/access", { cookie });
+    assert.equal(access.status, 200);
+    assert.equal(access.data.enabled, true);
+    assert.equal(access.data.status, "INCLUDED");
+    const result = await h.request("/api/admin/mindmaps", { cookie });
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.data.maps, savedMaps);
   }
-  assert.deepEqual(h.app.store.get('editorial.mindmaps',[]),[{id:'existing-map',title:'Saved ideas'}]);
-  assert.equal((await h.request('/api/admin/mindmaps/access',{cookie:owner.cookie,method:'POST',body:{enabled:true}})).status,405);
+  assert.deepEqual(h.app.store.get("editorial.mindmaps", []), savedMaps);
+  assert.equal(
+    (await h.request("/api/admin/mindmaps/access", {
+      cookie: owner.cookie,
+      method: "POST",
+      body: { enabled: true },
+    })).status,
+    405,
+  );
 });
